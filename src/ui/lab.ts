@@ -8,7 +8,7 @@ import { N } from '../core/tree'
 export interface Lab {
   master: Uint8Array
   rings: UserKeyRing[]
-  /** Per-subscriber key-ring fingerprints, fixed at setup — displayed to show revocation reissues nothing. */
+  /** Per-subscriber key-ring fingerprints computed once at setup. */
   fingerprints: string[]
 }
 

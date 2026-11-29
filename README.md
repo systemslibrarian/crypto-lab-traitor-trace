@@ -5,20 +5,24 @@ Broadcast encryption · subset-cover revocation · traitor tracing (Naor–Naor�
 ## What It Is
 
 An interactive demonstration of **broadcast encryption with stateless receivers**: one
-ciphertext readable by any authorized subscriber and no one else, a revoked member locked out
-without rekeying anyone, and a leaked decoder traced back to whoever built it.
+ciphertext for the authorized subscribers, revocation without replacing their keys, and a
+simulated decoder trace that can implicate a subscriber credential under the exercise's assumptions.
+A credential result does not identify the person who built or used a decoder.
 
 The construction is the Naor–Naor–Lotspiech (NNL 2001) subset-cover framework over a 16-leaf
 binary tree of subscribers, with **both** canonical instantiations built and compared:
 
 - **Complete Subtree (CS)** — one HKDF-SHA-256–derived key per tree node; each subscriber
-  holds its 5 path keys; covers cost at most `r·log₂(N/r)` header entries.
+  holds its 5 path keys; for `0 < r < N`, covers cost at most `r·log₂(N/r)` header entries.
 - **Subset Difference (SD)** — GGM-style labels derived with HMAC-SHA-256 walks; each
   subscriber holds 10 labels plus a full-set key; covers cost at most `2r−1` entries,
-  independent of N.
+  independent of N for `r ≥ 1`. Both methods use one full-set entry at `r = 0` and zero entries
+  at `r = N`.
 
-Payloads and key wraps are real WebCrypto **AES-256-GCM**; every lockout on the page is a
-genuine GCM authentication failure. Tracing is black-box: crafted probe ciphertexts (dud
+Payloads and key wraps use WebCrypto **AES-256-GCM**. A subscriber with no usable header entry
+stops before GCM. An attempted key unwrap or payload open has its own authentication result.
+The wrap counter includes IV, encrypted key and tag, and excludes identifiers, framing and
+the payload. Tracing is black-box: crafted probe ciphertexts (dud
 session keys wrapped in perfectly valid GCM entries) plus a binary search over where the
 pirate box goes silent.
 
@@ -33,23 +37,22 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
 ## Exhibits
 
 1. **The naive corner** — both baselines with real key wraps: one shared group key (1-entry
-   header, but revoking one subscriber reissues 15 keys, shown as 15 live AES-GCM wraps) vs.
-   one wrap per subscriber (free revocation, but the header carries the whole roster forever).
+   header, with a fresh group key wrapped once for each of the 15 remaining subscribers on
+   revocation) vs. one fresh session-key wrap per authorized recipient on every broadcast.
 2. **The subset cover** — the headline mechanism. Click subscribers to revoke; the CS and SD
    cover *subtrees light up as regions on the tree* (SD exclusions painted back out), the
    header shrinks (e.g. revoke #7 + #12: SD = 2 wraps, CS = 6, naive = 14), and all sixteen
    decoders are tested against the real ciphertext. Selecting a subscriber highlights its
    membership chain up to its one covering subset and compares both sides byte-for-byte:
    the session key it derived vs. the one the center generated. Each detail view renders the
-   **cryptographic result and the security verdict as separate indicators** — a revoked
-   decoder shows "AES-GCM: authentication failed" (a forced attempt that really runs) next to
-   "verdict: LOCKED OUT — holding ✓", and its key-ring fingerprint proves no revocation ever
-   rewrote anyone's keys.
+   **header scan, any cryptographic result, and the security verdict as separate indicators**.
+   A forced wrong-key demonstration is separately labeled and requires a nonempty header.
+   The displayed fingerprint identifies the saved setup key ring. The editor preserves the
+   submitted UTF-8 text, including an empty message or a leading literal U+FEFF.
 3. **The tracing** — build a pirate decoder from any subscribers' key sets. It opens a
-   subscribers-only broadcast (crypto: valid ✓ / verdict: BREACH ✗ — the lab's point in one
-   card), then probe ciphertexts binary-search the roster until the box's owner is named.
-   Trace-and-revoke finishes the job: revoke the accused, watch the box die or survive, trace
-   again.
+   subscribers-only broadcast (crypto: valid ✓ / verdict: BREACH ✗), then the simulation
+   reports a subscriber credential under its decoder assumptions. Trace-and-revoke checks
+   whether the simulated decoder retains access after that credential is revoked.
 4. **Collusion — the honest limit** — two revoked subscribers pool keys and still open
    nothing; a "look through the box's eyes" view shows one probe from the decoder's side
    (one of its entries opens the payload, the other authenticates but yields a dud — an
@@ -101,8 +104,10 @@ byte-identical collusion histogram.
 
 ## Real-World Usage
 
-AACS (Blu-ray) uses exactly this subset-difference scheme in its Media Key Block, and its
-device-key revocations after the 2007 leaks are subset-cover updates. The same pattern —
+AACS (Blu-ray) uses the subset-difference family. Its Media Key Block uses AES-G3 and
+specified record formats, while this classroom exercise uses HMAC-SHA-256, AES-GCM and
+an in-memory header. See [AACS Common Cryptographic Elements, §§3.2.2–3.2.5](https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf).
+The same pattern —
 stateless receivers, tree-derived keys, cover-based revocation — appears in pay-TV
 conditional access and licensed-content distribution generally.
 

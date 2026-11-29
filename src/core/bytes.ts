@@ -1,7 +1,8 @@
 /** Byte-array helpers shared by every module. No crypto here. */
 
 const encoder = new TextEncoder()
-const decoder = new TextDecoder()
+// The leading U+FEFF belongs to the authored message, like any other character.
+const decoder = new TextDecoder('utf-8', { ignoreBOM: true })
 
 export function utf8(s: string): Uint8Array {
   return encoder.encode(s)

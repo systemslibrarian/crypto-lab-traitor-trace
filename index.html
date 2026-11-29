@@ -160,9 +160,9 @@
           <h1 class="cl-hero-title">Traitor Trace</h1>
           <p class="cl-hero-sub">Broadcast encryption · subset-cover revocation · traitor tracing</p>
           <p class="cl-hero-desc">
-            One ciphertext readable by any authorized subscriber and no one else, a revoked member
-            locked out without rekeying anyone, and a leaked decoder traced back to whoever built
-            it.
+            One ciphertext for the authorized subscribers, revocation without replacing their
+            keys, and a simulated decoder trace that points to a subscriber credential under the
+            exercise's assumptions.
           </p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
@@ -170,9 +170,8 @@
           <p class="cl-hero-why-text">
             Pay TV, Blu-ray players, and licensed databases all broadcast to receivers they can
             never talk to individually. Subset-cover revocation is how one canceled subscriber gets
-            shut off without touching everyone else's keys — and traitor tracing is how a leaked
-            decoder gets pinned on the subscriber whose keys are inside it. The keys are the
-            fingerprint.
+            shut off without replacing everyone else's keys. A trace can implicate a credential
+            when the decoder behaves as assumed. Identifying a person requires separate evidence.
           </p>
         </aside>
       </header>
@@ -183,8 +182,8 @@
           Broadcast encryption solves a one-to-many problem: a sender publishes a single encrypted
           message, and every authorized subscriber — but no one else — can open it. The two hard
           parts are <strong>revocation</strong> (kick one subscriber out without re-issuing anyone
-          else's keys) and <strong>tracing</strong> (when a bootleg decoder turns up, work out whose
-          keys are inside it just by feeding it ciphertexts). This lab runs the real thing at a
+          else's keys) and <strong>tracing</strong> (using a decoder's responses as evidence about
+          subscriber credentials under stated assumptions). This lab demonstrates the idea at a
           small scale: sixteen subscribers on a binary tree, real AES-256-GCM, real key derivation —
           and a pirate decoder you build yourself and then hunt down.
         </p>
@@ -194,8 +193,9 @@
             <li>
               <strong>Real:</strong> every encryption and decryption on this page is WebCrypto
               AES-256-GCM; tree keys are derived with HKDF-SHA-256 and GGM-style HMAC-SHA-256
-              walks; covers are computed live by the actual Naor–Naor–Lotspiech algorithms; every
-              lockout you see is a genuine GCM authentication failure.
+              walks; covers are computed live using the Naor–Naor–Lotspiech algorithms. A receiver
+              with no usable header entry stops before GCM. GCM separately authenticates the
+              selected key wrap and payload when those steps are reached.
             </li>
             <li>
               <strong>Scaled down:</strong> 16 subscribers instead of millions, so you can watch
@@ -267,19 +267,20 @@
           problems this page demonstrates become routine operations. A campus whose subscription
           lapses mid-year is revoked by recomputing the cover — the other 199 institutions' keys
           never change and nobody re-enrolls. A credential that turns up on a proxy site is a
-          pirate decoder, and Exhibit 3's procedure — feed it crafted batches, watch what it can
-          and cannot open — points back to the institution whose keys it carries. And the vendor
-          needs no live connection to any subscriber to do either: receivers are stateless. This
-          isn't an analogy; it is the same construction at a different scale.
+          possible clue. Exhibit 3 models how a decoder's responses can implicate an institution's
+          credential under the stated assumptions. The credential alone cannot identify who used
+          it. Stateless receivers need no live connection to the vendor for each broadcast.
         </p>
       </section>
 
       <section class="panel" aria-labelledby="h-aacs">
         <h2 id="h-aacs">Real world: AACS and the leaked device keys</h2>
         <p>
-          AACS, the content-protection system on Blu-ray discs, uses the subset-difference scheme
-          demonstrated here: player devices hold key sets from a large tree, and each disc carries
-          a Media Key Block — a subset-cover header — that every unrevoked player can process.
+          AACS, the content-protection system on Blu-ray discs, uses the subset-difference family.
+          Player devices hold keys from a large tree and process Media Key Block records. AACS uses
+          AES-G3 for key derivation and defines its own record formats. This browser exercise uses
+          HMAC-SHA-256, AES-GCM and an in-memory header.
+          <a href="https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf">AACS Common Cryptographic Elements, §§3.2.2–3.2.5</a>.
           When keys were extracted from software players (most famously the processing key that
           spread across the internet in 2007), the licensing authority did what Exhibit 2 does:
           newly pressed discs carried covers excluding the compromised keys. Revocation worked as

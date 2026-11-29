@@ -11,10 +11,10 @@ async function boot(page: Page, hash = ''): Promise<void> {
   await expect(page.locator('#sub-cell-0')).toBeVisible({ timeout: 30_000 })
 }
 
-test('exhibit 1: revoking under a shared group key reissues all 15 remaining keys', async ({ page }) => {
+test('exhibit 1: revoking under a shared group key wraps one fresh key for 15 recipients', async ({ page }) => {
   await boot(page)
   await page.locator('#naive-revoke').click()
-  await expect(page.locator('#naive-app')).toContainText('15 of 15 remaining subscribers')
+  await expect(page.locator('#naive-app')).toContainText('15 subscriber wraps (900 wrapped-key bytes)')
   await expect(page.locator('#naive-app')).toContainText('none — revocation is just dropping a wrap')
 })
 

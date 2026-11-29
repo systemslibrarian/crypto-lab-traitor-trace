@@ -1,0 +1,41 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('the cover preserves exact text and labels counts at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const detail = cover.locator('#sub-detail')
+  const message = '\uFEFFé'
+  const input = cover.getByLabel('Broadcast message:')
+  await expect(cover.locator('#stat-cs')).toHaveText('1')
+  await expect(cover.locator('#stat-sd')).toHaveText('1')
+  await expect(cover.locator('#stat-naive')).toHaveText('16')
+  await expect(cover.getByRole('columnheader', { name: 'Wrapped-key bytes' })).toBeVisible()
+  await cover.locator('#sub-cell-0').click()
+  await input.fill(message)
+  await input.press('Tab')
+  await expect.poll(() => detail.textContent()).toContain(`opened: “${message}”`)
+  await input.fill('')
+  await input.press('Tab')
+  await expect(detail).toContainText('opened: “”')
+  await expect(detail).toContainText('saved when this subscriber’s key ring was created')
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const scan = await new AxeBuilder({ page })
+    .include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(scan.violations).toEqual([])
+})
+
+test('an empty cover stops at the header scan', async ({ page }) => {
+  await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
+  const cover = page.locator('#cover-app')
+  await expect(cover.locator('#stat-cs')).toHaveText('0')
+  await expect(cover.locator('#stat-sd')).toHaveText('0')
+  await expect(cover.locator('#stat-naive')).toHaveText('0')
+  const detail = cover.locator('#sub-detail')
+  await expect(detail).toContainText('no usable entry among 0; normal processing stopped before AES-GCM')
+  await expect(detail).toContainText('LOCKED OUT')
+  await expect(detail).not.toContainText('AES-GCM, forced anyway')
+})

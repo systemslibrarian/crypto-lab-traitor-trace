@@ -144,7 +144,7 @@ export async function subscriberDecrypt(ring: UserKeyRing, bc: Broadcast): Promi
   return { u: ring.u, entryIndex: null, unwrapOk: false, opened: false, plaintext: null, sessionKey: null }
 }
 
-/** Total header bytes as they would go on the wire (IV + ct + tag per entry). */
+/** Total key-wrap material (IV + ciphertext + tag), excluding subset identifiers. */
 export function headerBytes(bc: Broadcast): number {
   return bc.header.reduce((n, e) => n + sealedSize(e.wrap), 0)
 }

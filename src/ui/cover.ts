@@ -40,6 +40,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   let lastSessionKey: Uint8Array | null = null
   let lastReports: DecryptReport[] = []
   let runToken = 0
+  let detailToken = 0
 
   const tree = createTreeView((u) => {
     if (revoked.has(u)) revoked.delete(u)
@@ -50,8 +51,8 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   // --- controls -------------------------------------------------------
   const methodSet = el('fieldset', {}, [el('legend', { text: 'Cover method' })])
   for (const [value, label] of [
-    ['sd', 'Subset difference (SD) — ≤ 2r−1 wraps'],
-    ['cs', 'Complete subtree (CS) — ≤ r·log(N/r) wraps'],
+    ['sd', 'Subset difference (SD)'],
+    ['cs', 'Complete subtree (CS)'],
   ] as const) {
     const input = el('input', { type: 'radio', name: 'cover-method', value, id: `method-${value}` }) as HTMLInputElement
     input.checked = value === method
@@ -79,7 +80,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   const msgInput = el('input', { type: 'text', id: 'cover-msg', maxlength: '120' }) as HTMLInputElement
   msgInput.value = message
   msgInput.addEventListener('change', () => {
-    message = msgInput.value || 'empty message'
+    message = msgInput.value
     void refresh()
   })
 
@@ -118,19 +119,27 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       <p>The cover algorithm repeatedly merges the two revoked leaves whose meeting point is deepest,
       emitting at most two subsets per merge, then one more for the root. With r revoked leaves there
       are r−1 merges plus the final step: at most 2(r−1)+1 = 2r−1 subsets — independent of N. The
-      complete-subtree method pays up to r·log₂(N/r) instead; the naive baseline pays N−r. Watch all
-      three numbers in the table as you click.</p>
+      complete-subtree method pays up to r·log₂(N/r) for 0 &lt; r &lt; N. With zero revoked,
+      both cover methods use one full-set entry. With all N revoked, both headers are empty.
+      The naive baseline wraps once per authorized receiver, for N−r entries.</p>
     </details>
-    <details class="expert"><summary>The header format on the wire</summary>
+    <details class="expert"><summary>What the wrapped-key byte count includes</summary>
       <p>Each header entry is a subset identifier plus AES-256-GCM(subset key, session key):
-      12-byte IV + 32-byte wrapped key + 16-byte tag = 60 bytes. The payload is encrypted once under
-      the session key. A receiver finds the one entry whose subset contains it, unwraps, and opens
-      the payload; GCM's authentication tag is what slams the door on everyone else.</p>
+      12-byte IV + 32-byte encrypted key + 16-byte tag = 60 bytes. The table counts these wrap bytes
+      and excludes subset identifiers, transport framing and the separately encrypted payload.
+      A receiver with a usable entry authenticates the wrap and then the payload. A receiver with
+      no usable entry stops at the header scan.</p>
     </details>`,
   )
 
   async function refresh(): Promise<void> {
     const token = ++runToken
+    ++detailToken
+    lastBroadcast = null
+    clear(coverStatus)
+    coverStatus.append(el('p', { text: 'Updating the broadcast…' }))
+    clear(headerCol)
+    clear(decodersCol)
     scenarioSet({
       m: method,
       r: [...revoked].sort((a, b) => a - b).map((u) => String(u + 1)).join(',') || null,
@@ -202,7 +211,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
         el('tr', {}, [
           el('th', { scope: 'col', text: 'Method' }),
           el('th', { scope: 'col', text: 'Header entries' }),
-          el('th', { scope: 'col', text: 'Bytes' }),
+          el('th', { scope: 'col', text: 'Wrapped-key bytes' }),
         ]),
       ]),
       el('tbody', {}, [
@@ -219,7 +228,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       el('h3', { text: 'All sixteen decoders vs. the real ciphertext' }),
       el('p', {
         class: 'panel-lead',
-        text: 'Each cell just ran a genuine decryption attempt. Pick a subscriber for the step-by-step verdict.',
+        text: 'Each cell shows the result of one subscriber’s header scan and any authenticated openings. Pick a subscriber for the step-by-step verdict.',
       }),
     )
     const grid = el('div', { class: 'subscriber-grid' })
@@ -250,6 +259,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   const detailBox = el('div', { role: 'status', 'aria-live': 'polite', id: 'sub-detail' })
 
   async function renderDetail(): Promise<void> {
+    const token = ++detailToken
     clear(detailBox)
     scenarioSet({ s: selected === null ? null : String(selected + 1) })
     if (selected === null || lastBroadcast === null) {
@@ -275,12 +285,13 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     const lines: HTMLElement[] = [el('h3', { text: `Subscriber ${subLabel(selected)} — what actually happened` })]
     if (rep.entryIndex === null) {
       lines.push(
-        resultLine('Header scan', 'neutral', `no entry among ${lastBroadcast.header.length} covers this subscriber — every subset key derivation fails closed`),
+        resultLine('Header scan', 'neutral', `no usable entry among ${lastBroadcast.header.length}; normal processing stopped before AES-GCM`),
       )
       if (lastBroadcast.header.length > 0) {
         // Force the attempt anyway: real AES-GCM, wrong key, tag says no.
         const ownLeafKey = lab.rings[selected].cs.get(leafNode(selected))!
         const forced = await aesGcmOpen(ownLeafKey, lastBroadcast.header[0].wrap)
+        if (token !== detailToken) return
         lines.push(
           resultLine(
             'AES-GCM, forced anyway',
@@ -314,7 +325,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
         )
       }
       lines.push(
-        resultLine('AES-GCM payload', rep.opened ? 'ok' : 'alarm', rep.opened ? `opened: “${rep.plaintext}”` : 'authentication failed'),
+      resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'authentication failed' : 'skipped after key unwrap failed'),
       )
     }
     // The security verdict is a SEPARATE judgment: did the system behave correctly?
@@ -331,7 +342,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
             ? 'AUTHORIZED — decryption succeeded for a paying subscriber'
             : 'OUTAGE — an authorized subscriber was wrongly locked out',
       ),
-      resultLine('Key ring', 'ok', `fingerprint ${lab.fingerprints[selected]} — identical since setup; no revocation ever rewrote it`),
+      resultLine('Setup fingerprint', 'neutral', `${lab.fingerprints[selected]} — saved when this subscriber’s key ring was created`),
     )
     detailBox.append(verdictCard(integrityHolds ? 'ok' : 'alarm', lines))
   }

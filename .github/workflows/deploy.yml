@@ -20,6 +20,8 @@ jobs:
   # one definition and cannot drift apart.
   gate:
     uses: ./.github/workflows/gate.yml
+    with:
+      classroom_release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7c351ad50cabf7f5cb5c0527b0427e4c8665ac48' }}
 
   build:
     needs: gate
@@ -40,6 +42,13 @@ jobs:
       # Chromium only, and nothing in the publishing path ever ran the two
       # engines whose WebCrypto throughput differs most from Chromium's. This
       # lab's own config notes that difference as ~4x.
+      - name: Verify the reviewed production build
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7c351ad50cabf7f5cb5c0527b0427e4c8665ac48' }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '0cba04a86473f57141a690c8e15839000a074f21b4df7c3dcf97fb9dbd4096db'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

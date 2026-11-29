@@ -19,5 +19,7 @@ describe('byte helpers', () => {
 
   it('utf8 round-trips', () => {
     expect(utf8Decode(utf8('subset cover ✓'))).toBe('subset cover ✓')
+    expect(utf8Decode(fromHex('ef bb bf c3 a9'))).toBe('\uFEFFé')
+    expect(utf8Decode(new Uint8Array())).toBe('')
   })
 })

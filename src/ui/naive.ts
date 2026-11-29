@@ -67,7 +67,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
         rekeyStack.append(
           el('div', {
             class: 'entry-bar',
-            text: `reissue → ${subLabel(u)} · new group key ${hexShort(wrap.ct)}`,
+            text: `group-key wrap → ${subLabel(u)} · ${hexShort(wrap.ct)}`,
           }),
         )
       }
@@ -76,10 +76,10 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
           text: `${subLabel(REVOKEE)} knows the group key, so locking them out means a fresh group key delivered individually to each of the other 15 subscribers — all 15 wraps below just ran for real:`,
         }),
         rekeyStack,
-        resultLine('Keys reissued', 'alarm', `15 of 15 remaining subscribers (${rekeyBytes} B of rekey traffic)`),
+        resultLine('Fresh group key', 'alarm', `15 subscriber wraps (${rekeyBytes} wrapped-key bytes)`),
       )
     } else {
-      cardA.append(resultLine('Keys reissued', 'ok', 'none — nobody has been revoked yet'))
+      cardA.append(resultLine('Group key replacement', 'neutral', 'none — nobody has been revoked yet'))
     }
 
     // --- Design B: one wrap per recipient ------------------------------
@@ -88,7 +88,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       el('h3', { text: 'Design B — one wrap per subscriber' }),
       el('p', {
         class: 'panel-lead',
-        text: 'Each subscriber has a personal key. Revocation is free: just drop their wrap. But every single broadcast pays for the whole roster.',
+        text: 'Each subscriber has a personal key. Revocation drops that recipient’s wrap. Each broadcast pays for one session-key wrap per authorized recipient.',
       }),
     )
     const revokedSet = new Set(revoked ? [REVOKEE] : [])
@@ -115,7 +115,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       resultLine(
         'Header size',
         revoked ? 'warn' : 'neutral',
-        `${bc.header.length} entries, ${headerBytes(bc)} B — grows one-for-one with the roster, forever`,
+        `${bc.header.length} entries, ${headerBytes(bc)} wrapped-key bytes — one entry per authorized recipient`,
       ),
       resultLine('Keys reissued', 'ok', 'none — revocation is just dropping a wrap'),
     )
