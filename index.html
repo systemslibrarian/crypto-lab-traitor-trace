@@ -228,20 +228,20 @@
           The Naor–Naor–Lotspiech idea: give each subscriber keys tied to <em>subtrees</em> of a
           binary tree, and to broadcast, cover exactly the non-revoked leaves with a few subtrees
           and wrap the session key once per cover set. Click subscribers below to revoke them and
-          watch the cover recompute, the header shrink, and the revoked decoders fail against real
-          GCM — while nobody else's keys change.
+          watch the cover recompute. Revoked receivers stop when they find no usable cover entry.
+          The remaining subscribers keep their setup keys.
         </p>
         <div id="cover-app"></div>
       </section>
 
       <section class="panel" aria-labelledby="h-trace">
-        <h2 id="h-trace"><span class="exhibit-no">Exhibit 3</span> The tracing — name the leaker</h2>
+        <h2 id="h-trace"><span class="exhibit-no">Exhibit 3</span> The tracing — identify a candidate credential</h2>
         <p class="panel-lead">
           A pirate decoder has appeared. You built it, but the tracer doesn't know that — it sees
           only a black box that either decrypts a ciphertext or doesn't. The trick: craft probe
           ciphertexts that only <em>some</em> subscribers' keys can open, and binary-search the
-          subscriber line by watching where the box goes silent. The keys inside the box give its
-          owner away.
+          subscriber line by watching where the box goes silent. The result names a candidate
+          subscriber credential. The simulation can compare that result with the configured keys.
         </p>
         <div id="trace-app"></div>
       </section>

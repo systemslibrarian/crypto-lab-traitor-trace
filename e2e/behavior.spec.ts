@@ -46,7 +46,7 @@ test('exhibit 3: a decoder built from #12 is a BREACH, gets accused, and dies on
   await expect(page.locator('#trace-app')).toContainText('BREACH — valid decryption by a box nobody authorized')
   await page.locator('#run-trace').click()
   await expect(page.locator('#revoke-accused')).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('#trace-app')).toContainText('the box holds subscriber #12’s keys')
+  await expect(page.locator('#trace-app')).toContainText('subscriber #12’s credential is the candidate')
   await expect(page.locator('#trace-app')).toContainText('CORRECT — you did copy #12’s keys')
   await page.locator('#revoke-accused').click()
   await expect(page.locator('#trace-app')).toContainText('the box is dead', { timeout: 30_000 })

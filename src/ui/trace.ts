@@ -150,14 +150,14 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
       const accused = result.accused
       const truthful = traitors.includes(accused)
       const lines = [
-        el('h3', { text: 'The accusation' }),
-        resultLine('Tracer output', 'neutral', `the box holds subscriber ${subLabel(accused)}’s keys (${result.steps.length} probes)`),
+        el('h3', { text: 'Candidate credential' }),
+        resultLine('Tracer output', 'neutral', `subscriber ${subLabel(accused)}’s credential is the candidate (${result.steps.length} probes)`),
         resultLine(
           'Ground truth',
           truthful ? 'ok' : 'alarm',
           truthful
             ? `CORRECT — you did copy ${subLabel(accused)}’s keys into the box`
-            : `WRONG — ${subLabel(accused)} is innocent (you built the box from ${traitors.map(subLabel).join(', ')})`,
+            : `MISMATCH — that credential was absent from the configured keys (${traitors.map(subLabel).join(', ')})`,
         ),
       ]
       const card = verdictCard(truthful ? 'ok' : 'alarm', lines)

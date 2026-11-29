@@ -38,19 +38,12 @@ jobs:
         if: inputs.classroom_release
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '7c351ad50cabf7f5cb5c0527b0427e4c8665ac48'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/gate.yml' ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)index.html' ':(exclude)src/core/bytes.ts' ':(exclude)src/core/bytes.test.ts' ':(exclude)src/core/broadcast.ts' ':(exclude)src/ui/cover.ts' ':(exclude)src/ui/naive.ts' ':(exclude)src/ui/lab.ts' ':(exclude)src/style.css' ':(exclude)e2e/behavior.spec.ts' ':(exclude)e2e/classroom-broadcast.spec.ts'
+          test "$(git rev-parse HEAD^)" = 'e91570c7dca01a8555359eedb81ff2229d08c3c6'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/gate.yml' ':(exclude).github/workflows/deploy.yml' ':(exclude)index.html' ':(exclude)src/ui/trace.ts' ':(exclude)e2e/behavior.spec.ts' ':(exclude)e2e/classroom-broadcast.spec.ts'
           sha256sum --check <<'SUMS'
-          6e28cb906942cd6b21d09cbbce713a0f9a97555dcb2ea50d3b89c73165a1c004  README.md
-          a3d2ccc6c2284aa1b7544ddde8165239b8333c943f6ab6042f048edb14c89f8d  index.html
-          3769869fad8bc32e08f01792872e95763fe90c0e106b481f7441cdf71ed2a57e  src/core/bytes.ts
-          a5b97e68bba5603b4fc6d9fcce53c99117a52f9d95ec45def7bb472210fae83a  src/core/bytes.test.ts
-          ba0b740f9232f1a4e8edbae5df164e7713e768ddd49e3448e33fc816d1d494e2  src/core/broadcast.ts
-          f89d2abd6e665e9e488e7cd36f97e03cbd98184bb4150e5cb83b425d1df05be5  src/ui/cover.ts
-          6ab19cd77eb59b2ab8c3900630eafd9340a24229c86a7662b587f7d79263bb8a  src/ui/naive.ts
-          e870252eacccd3533847f6e511d6c008fa2a54b73d6ab3c1d74f8f4eb9b68265  src/ui/lab.ts
-          e97880d55a1243c6214a88d38dd4b130b2656ae7653e2243d4672fea74cf8b14  src/style.css
-          85d94df9e650a06a7bec92fdbeffec84176097894037d70f695f5abf00bebf20  e2e/behavior.spec.ts
+          8034d41ba0516240a909356dea3dbaeaf99737b90052064c9f040855f0a9bce1  index.html
+          c7043e3d231c8d6d18cd36ed625b98c2d66c696fc8e8337aaae46a7e38f0699a  src/ui/trace.ts
+          4b6174b558b80fb8948c906c6ff44a3e13e97ec450a49c86f502b4195bb9161f  e2e/behavior.spec.ts
           9982bb0186c37140e9399a8502302815b0e8b1ef23df22dcc0b0567e8204f7a9  e2e/classroom-broadcast.spec.ts
           SUMS
       - uses: actions/setup-node@v7
