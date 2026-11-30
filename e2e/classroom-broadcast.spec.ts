@@ -20,7 +20,50 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   await input.press('Tab')
   await expect(detail).toContainText('opened: “”')
   await expect(detail).toContainText('saved when this subscriber’s key ring was created')
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  // Report WHAT overflows, not just that something did. This assertion used to
+  // print "Expected: 320, Received: 321" and nothing else, which named no
+  // element to fix -- and it only ever ran on chromium, where it passes.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(321)
+  const reflow = await page.evaluate(() => {
+    const limit = window.innerWidth
+    const offenders: string[] = []
+    for (const el of Array.from(document.querySelectorAll('*'))) {
+      const box = el.getBoundingClientRect()
+      if (box.width === 0 || box.right <= limit + 0.01) continue
+      // A diagram inside its own horizontal scroller is allowed to be wider.
+      let ancestor = el.parentElement
+      let scrolls = false
+      while (ancestor) {
+        const style = getComputedStyle(ancestor)
+        if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
+          scrolls = true
+          break
+        }
+        ancestor = ancestor.parentElement
+      }
+      if (scrolls) continue
+      const name =
+        el.tagName.toLowerCase() +
+        (el.id ? `#${el.id}` : '') +
+        (typeof el.className === 'string' && el.className.trim()
+          ? `.${el.className.trim().split(/\s+/).join('.')}`
+          : '')
+      offenders.push(`${name} right=${box.right.toFixed(2)}`)
+    }
+    const html = document.documentElement
+    return {
+      scrollWidth: html.scrollWidth,
+      clientWidth: html.clientWidth,
+      innerWidth: window.innerWidth,
+      offenders: offenders.slice(0, 8),
+    }
+  })
+  expect(
+    reflow.scrollWidth,
+    `the document scrolls sideways at 320px (clientWidth ${reflow.clientWidth}, innerWidth ${reflow.innerWidth}); outside any scroll container the widest are: ${reflow.offenders.join(' | ') || '(none)'}`,
+  ).toBe(320)
   const scan = await new AxeBuilder({ page })
     .include('#cover-app')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
