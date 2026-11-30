@@ -104,3 +104,33 @@ test('the sticky top bar never covers a control scrolled into view', async ({ pa
     expect(gap, `${sel} is ${gap}px from the bottom of the sticky bar`).toBeGreaterThanOrEqual(0)
   }
 })
+
+test('no narrow grid lets its tracks outgrow their own container', async ({ page }) => {
+  // A `1fr` track floors at its item's min-content width, so a grid of
+  // checkbox labels is sized by platform font metrics: at 320px the decoder
+  // builder's four tracks measured 62.9px each on the review machine but
+  // 69.3px on the CI runner's firefox, which put the fourth column's right
+  // edge at 321.27px and scrolled the document sideways. The reflow check in
+  // the test above only catches that where the fonts are wide enough; this one
+  // catches the shape itself, on any platform.
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('.')
+  for (const sel of ['.trait-checks', '.subscriber-grid']) {
+    const grid = page.locator(sel)
+    await expect(grid).toBeVisible()
+    const fit = await page.evaluate((s) => {
+      const node = document.querySelector(s)!
+      const items = Array.from(node.children)
+      const box = node.getBoundingClientRect()
+      return {
+        boxRight: Math.round(box.right * 100) / 100,
+        maxItemRight: Math.round(Math.max(...items.map((i) => i.getBoundingClientRect().right)) * 100) / 100,
+        columns: getComputedStyle(node).gridTemplateColumns,
+      }
+    }, sel)
+    expect(
+      fit.maxItemRight,
+      `${sel} items reach ${fit.maxItemRight} past a container ending at ${fit.boxRight} (tracks ${fit.columns})`,
+    ).toBeLessThanOrEqual(fit.boxRight + 0.5)
+  }
+})

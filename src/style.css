@@ -578,7 +578,7 @@ fieldset legend {
 }
 @media (max-width: 640px) {
   .subscriber-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 #app .sub-cell {
@@ -659,9 +659,17 @@ fieldset legend {
   gap: 4px;
   margin: 0.5rem 0;
 }
+/* Three columns, not four, and `minmax(0, …)` so a track can never grow past
+   its share. A `1fr` track floors at its item's min-content width, and these
+   items are a checkbox plus a label, which are platform-font sized: measured at
+   320px, four tracks held 62.9px each on this machine but 69.3px on the CI
+   runner's firefox, which pushed the fourth column's right edge to 321.27px and
+   scrolled the DOCUMENT sideways (WCAG 1.4.10). Three columns leave 82.5px per
+   track -- still clear at 25% wider item text, where four columns failed here
+   too. `.subscriber-grid` above was measured under the same growth and holds. */
 @media (max-width: 640px) {
   .trait-checks {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .trait-checks label {
