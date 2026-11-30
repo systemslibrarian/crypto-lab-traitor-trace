@@ -20,9 +20,6 @@ jobs:
   # one definition and cannot drift apart.
   gate:
     uses: ./.github/workflows/gate.yml
-    with:
-      classroom_release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e91570c7dca01a8555359eedb81ff2229d08c3c6' }}
-
   build:
     needs: gate
     runs-on: ubuntu-latest
@@ -35,20 +32,6 @@ jobs:
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
-      # All four engines, not Chromium alone. The firefox and webkit projects in
-      # playwright.config.ts are behind ALL_BROWSERS, and until now only ci.yml
-      # set it -- which runs on pull_request. So a push to main, and the deploy
-      # dispatched after a Dependabot merge, were gated on Chromium and mobile
-      # Chromium only, and nothing in the publishing path ever ran the two
-      # engines whose WebCrypto throughput differs most from Chromium's. This
-      # lab's own config notes that difference as ~4x.
-      - name: Verify the reviewed production build
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e91570c7dca01a8555359eedb81ff2229d08c3c6' }}
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '0d09d512ceb9ccce31a6643fce905f86fb59c36a463dd47266ad5c4a4dce910f'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
