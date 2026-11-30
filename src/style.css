@@ -12,6 +12,19 @@
   box-sizing: border-box;
 }
 
+/* The shared top bar is `position: sticky; top: 0` and 63.4px tall at phone
+   width, and nothing reserved room for it: an anchor jump or a focus-driven
+   scroll could park a control underneath it, where a tap reaches the bar's own
+   link instead. Measured at 320px in WebKit after tabbing out of the broadcast
+   input -- `#cover-preset` sat at top 19.9px behind a bar occupying 0-63.4px,
+   which axe reports as a partially obscured target (WCAG 2.5.8) and which
+   WCAG 2.4.11 would read on the focused control. `scroll-padding-top` on the
+   scrollport is honoured by both anchor navigation and focus scrolling, so one
+   declaration covers every element instead of a scroll-margin per section. */
+html {
+  scroll-padding-top: 5rem;
+}
+
 /* ============ theme tokens (dark default, light override) ============ */
 :root {
   color-scheme: dark;
@@ -238,10 +251,14 @@ details.expert[open] > summary {
 #app label {
   font-size: 0.92rem;
 }
+/* 0.8rem, not 0.6rem: these rows wrap to one control per line at phone width,
+   and WCAG 2.5.8 measures the clear space AROUND a target as well as its size.
+   At a 9.6px gap axe put the safe clickable space between two stacked 44px
+   buttons at 19.6px against a 24px floor; 12.8px clears it. */
 .controls-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.8rem;
   align-items: center;
   margin: 0.7rem 0;
 }

@@ -39,3 +39,25 @@ test('an empty cover stops at the header scan', async ({ page }) => {
   await expect(detail).toContainText('LOCKED OUT')
   await expect(detail).not.toContainText('AES-GCM, forced anyway')
 })
+
+test('the sticky top bar never covers a control scrolled into view', async ({ page }) => {
+  // The shared bar is `position: sticky; top: 0` and 63.4px tall at this width,
+  // and nothing reserved room for it. Measured in WebKit at 320px: tabbing out
+  // of the broadcast input left `#cover-preset` at top 19.9px behind a bar
+  // occupying 0-63.4px, where a tap reaches the bar's own brand link instead.
+  // axe did flag it, but only as one half of an `any` pair with target
+  // spacing — so the spacing fix alone would have hidden a regression here.
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('.')
+  for (const sel of ['#naive-revoke', '#cover-preset', '#build-decoder', '#pool-revoked']) {
+    const control = page.locator(sel)
+    await expect(control).toBeVisible()
+    await control.evaluate((el) => el.scrollIntoView())
+    const gap = await page.evaluate((s) => {
+      const bar = document.querySelector('.cl-topbar')!.getBoundingClientRect()
+      const r = document.querySelector(s)!.getBoundingClientRect()
+      return Math.round((r.top - bar.bottom) * 10) / 10
+    }, sel)
+    expect(gap, `${sel} is ${gap}px from the bottom of the sticky bar`).toBeGreaterThanOrEqual(0)
+  }
+})

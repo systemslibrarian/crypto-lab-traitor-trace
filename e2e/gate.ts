@@ -1101,9 +1101,14 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Exhibit 1: the naive baselines ───────────────────────────────────────
   await page.locator('#naive-revoke').click();
-  await expect(page.locator('#naive-app')).toContainText('15 of 15 remaining subscribers');
+  // The reviewed correction e91570c stopped calling this "15 of 15 remaining
+  // subscribers (N B of rekey traffic)": what the panel actually performs is 15
+  // group-key wraps, and the byte figure counts wrapped-key bytes, not the
+  // whole broadcast's traffic. Wait on the corrected line.
+  await expect(page.locator('#naive-app')).toContainText('15 subscriber wraps');
+  await expect(page.locator('#naive-app')).toContainText('wrapped-key bytes');
   await expect(page.locator('#naive-app .entry-bar')).not.toHaveCount(0);
-  await scanAt('Exhibit 1: the rekey storm, 15 real wraps reissued');
+  await scanAt('Exhibit 1: the rekey storm, 15 real group-key wraps');
 
   await page.locator('#naive-revoke').click();
   await expect(page.locator('#naive-revoke')).toHaveText('Revoke subscriber #7');
@@ -1200,10 +1205,13 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('a pirate decoder built from #12’s keys: real decryption, BREACH');
 
   await page.locator('#run-trace').click();
-  await expect(page.locator('#trace-app')).toContainText('The accusation', { timeout: 120_000 });
+  // d7563ca retitled this card from "The accusation" to "Candidate credential":
+  // the tracer identifies whose credential the box holds, which is not the same
+  // claim as accusing a person. Wait on the corrected heading.
+  await expect(page.locator('#trace-app')).toContainText('Candidate credential', { timeout: 120_000 });
   await expect(page.locator('.probe-row')).not.toHaveCount(0);
   await expect(page.locator('#trace-app')).toContainText('CORRECT — you did copy');
-  await scanAt('the trace finished: probe transcript written, accusation correct');
+  await scanAt('the trace finished: probe transcript written, candidate credential correct');
 
   await page.locator('#revoke-accused').click();
   await expect(page.locator('#trace-app')).toContainText('After revoking', { timeout: 120_000 });
@@ -1217,7 +1225,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('a two-key-set decoder built: the coalition case');
 
   await page.locator('#run-trace').click();
-  await expect(page.locator('#trace-app')).toContainText('The accusation', { timeout: 120_000 });
+  await expect(page.locator('#trace-app')).toContainText('Candidate credential', { timeout: 120_000 });
   await scanAt('the coalition box traced');
 
   await openDetails(page, 'Why a lone decoder cannot dodge this');
