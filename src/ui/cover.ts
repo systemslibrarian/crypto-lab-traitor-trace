@@ -79,7 +79,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
 
   const msgInput = el('input', { type: 'text', id: 'cover-msg', maxlength: '120' }) as HTMLInputElement
   msgInput.value = message
-  msgInput.addEventListener('change', () => {
+  msgInput.addEventListener('input', () => {
     message = msgInput.value
     void refresh()
   })

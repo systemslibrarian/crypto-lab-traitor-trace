@@ -71,6 +71,29 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   expect(scan.violations).toEqual([])
 })
 
+test('editing retires old plaintext before the field loses focus', async ({ page }) => {
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const detail = cover.locator('#sub-detail')
+  const input = cover.getByLabel('Broadcast message:')
+  await cover.locator('#sub-cell-0').click()
+  await input.fill('First classroom notice')
+  await expect(detail).toContainText('opened: “First classroom notice”')
+  const immediate = await input.evaluate((element) => {
+    const field = element as HTMLInputElement
+    field.focus()
+    field.value = 'Second classroom notice'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    return document.querySelector('#sub-detail')?.textContent ?? ''
+  })
+  expect(immediate).not.toContain('First classroom notice')
+  await expect(input).toBeFocused()
+  await input.fill('Final classroom notice')
+  await expect(detail).toContainText('opened: “Final classroom notice”')
+  await expect(detail).not.toContainText('Second classroom notice')
+  await expect(input).toBeFocused()
+})
+
 test('an empty cover stops at the header scan', async ({ page }) => {
   await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
   const cover = page.locator('#cover-app')
