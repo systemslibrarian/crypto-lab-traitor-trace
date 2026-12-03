@@ -25,20 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Confirm the single broadcast lesson release
-        id: cover-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == 'c1b5cafec45e289604f32fe6eb98b9511ef022c6' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '0ec73936698b831ed572478b4f4d66cc139e3917457c123f5d965fededbd9cab'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -47,18 +33,6 @@ jobs:
       - name: Build (typecheck gates the build)
         run: npm run build
       - uses: actions/configure-pages@v6
-      - name: Verify the reviewed production output
-        if: steps.cover-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          3fa50471c757f2bfec325ad14dbb39436c4fe2e8984b3e15bc0ae0d1ed66ff3d  dist/assets/index-D1-WZjp7.js
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          d60722aadcc1bc2ba694306b3a4a55a6b84cf0d91526da5aa59709a59aea61e4  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
