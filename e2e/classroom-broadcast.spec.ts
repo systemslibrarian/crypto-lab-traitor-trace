@@ -1,6 +1,36 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test('rapid revoke and restore show one result for the current choice', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 850 })
+  await page.goto('.')
+  const panel = page.locator('#naive-app')
+  const toggle = panel.locator('#naive-revoke')
+  const shared = panel.locator('.naive-card').first()
+  const individual = panel.locator('.naive-card').last()
+  await expect(individual).toContainText('16 entries, 960 wrapped-key bytes')
+  const transition = await toggle.evaluate((button: HTMLButtonElement) => {
+    button.focus()
+    button.click()
+    button.click()
+    return document.querySelector('#naive-app [aria-live]')?.textContent
+  })
+  expect(transition).toBe('Updating the comparison…')
+  await expect(toggle).toBeFocused()
+  await expect(shared.locator('.entry-bar')).toHaveCount(1)
+  await expect(individual.locator('.entry-bar')).toHaveCount(16)
+  await expect(individual).toContainText('16 entries, 960 wrapped-key bytes')
+  await expect(panel).not.toContainText('900 wrapped-key bytes')
+  await toggle.press('Enter')
+  await expect(shared).toContainText('15 subscriber wraps (900 wrapped-key bytes)')
+  await expect(individual).toContainText('15 entries, 900 wrapped-key bytes')
+  const { violations } = await new AxeBuilder({ page })
+    .include('#naive-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(violations).toEqual([])
+})
+
 test('the cover preserves exact text and labels counts at phone width', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('.')

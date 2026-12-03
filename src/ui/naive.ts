@@ -8,18 +8,16 @@ import { encryptNaivePerRecipient, headerBytes } from '../core/broadcast'
 import { csNodeKey } from '../core/cs'
 import { aesGcmSeal, sealedSize } from '../core/primitives'
 import { leafNode, N } from '../core/tree'
-import { el, hexShort, resultLine, subLabel, verdictCard, clear } from './dom'
+import { el, hexShort, resultLine, subLabel, verdictCard } from './dom'
 import type { Lab } from './lab'
 
 const REVOKEE = 6 // subscriber #7
 
 export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void> {
   let revoked = false
+  let revision = 0
 
   const grid = el('div', { class: 'naive-grid' })
-  const cardA = el('div', { class: 'naive-card' })
-  const cardB = el('div', { class: 'naive-card' })
-  grid.append(cardA, cardB)
 
   const toggle = el('button', { class: 'primary', type: 'button', id: 'naive-revoke' })
   const controls = el('div', { class: 'controls-row' }, [toggle])
@@ -29,16 +27,19 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
 
   toggle.addEventListener('click', () => {
     revoked = !revoked
-    void render()
+    void render(revoked)
   })
 
-  async function render(): Promise<void> {
+  async function render(revoked: boolean): Promise<void> {
+    const current = ++revision
     toggle.textContent = revoked
       ? `Restore subscriber ${subLabel(REVOKEE)}`
       : `Revoke subscriber ${subLabel(REVOKEE)}`
+    grid.replaceChildren()
+    summary.textContent = 'Updating the comparison…'
 
     // --- Design A: one shared group key -------------------------------
-    clear(cardA)
+    const cardA = el('div', { class: 'naive-card' })
     cardA.append(
       el('h3', { text: 'Design A — one shared group key' }),
       el('p', {
@@ -83,7 +84,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     }
 
     // --- Design B: one wrap per recipient ------------------------------
-    clear(cardB)
+    const cardB = el('div', { class: 'naive-card' })
     cardB.append(
       el('h3', { text: 'Design B — one wrap per subscriber' }),
       el('p', {
@@ -121,8 +122,9 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     )
 
     // --- The takeaway ---------------------------------------------------
-    clear(summary)
-    summary.append(
+    if (current !== revision) return
+    grid.replaceChildren(cardA, cardB)
+    summary.replaceChildren(
       verdictCard('warn', [
         resultLine('Design A cost', revoked ? 'alarm' : 'neutral', revoked ? 'revocation touched all 15 remaining subscribers' : '1 header entry, but revocation will touch everyone'),
         resultLine('Design B cost', 'neutral', `${revoked ? 15 : 16} header entries on every broadcast`),
@@ -135,5 +137,5 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     )
   }
 
-  await render()
+  await render(revoked)
 }
