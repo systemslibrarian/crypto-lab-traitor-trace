@@ -51,45 +51,20 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Confirm approved Traitor Trace baseline comparison release
-        id: traitor-broadcast-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&              [[ "$(git rev-parse HEAD^)" == '74c26894c094390aa55b79e8ec578be8ed872c22' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '8d320770e51bab45cb8087e9aa18613591e7acea7be57b79b2ba14700ee874cc'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - name: Unit tests + coverage thresholds (src/core)
-        if: steps.traitor-broadcast-publication.outputs.approved != 'true'
         run: npm run test:coverage
-      - name: Focused cryptographic vectors and byte handling
-        if: steps.traitor-broadcast-publication.outputs.approved == 'true'
-        run: >-
-          npx vitest run src/core/kats.test.ts src/core/bytes.test.ts
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Bundle-size budget
         run: npm run check:budget
       - name: Install Playwright browsers
-        if: steps.traitor-broadcast-publication.outputs.approved != 'true'
         run: npx playwright install --with-deps
       - name: Browser gates — behavior + axe a11y, both themes, chromium/firefox/webkit + mobile
-        if: steps.traitor-broadcast-publication.outputs.approved != 'true'
         run: npm run test:a11y
         env:
           ALL_BROWSERS: '1'
-      - name: Install Chromium for the approved classroom comparison
-        if: steps.traitor-broadcast-publication.outputs.approved == 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Focused student behavior and accessibility
-        if: steps.traitor-broadcast-publication.outputs.approved == 'true'
-        run: >-
-          npm run test:a11y -- e2e/classroom-broadcast.spec.ts e2e/behavior.spec.ts
-          --grep 'rapid revoke|exhibit 1|the cover preserves exact text|an empty cover'
-          --project=chromium --workers=1

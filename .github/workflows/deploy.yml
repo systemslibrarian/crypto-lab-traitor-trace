@@ -25,18 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm approved Traitor Trace baseline comparison release
-        id: traitor-broadcast-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&              [[ "$(git rev-parse HEAD^)" == '74c26894c094390aa55b79e8ec578be8ed872c22' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '8d320770e51bab45cb8087e9aa18613591e7acea7be57b79b2ba14700ee874cc'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -45,17 +33,6 @@ jobs:
       - name: Build (typecheck gates the build)
         run: npm run build
       - uses: actions/configure-pages@v6
-      - name: Verify the approved production build
-        if: steps.traitor-broadcast-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          8b093d15c6c663be2346178d012535f9aaaae826f2d5e03a9431cdd9bd4c5819  dist/assets/index-CHVns2tw.js
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          d7312dc856ea1610da2ab21c2d9eb89bd034acc54fd43da5802b58f224c60d97  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
