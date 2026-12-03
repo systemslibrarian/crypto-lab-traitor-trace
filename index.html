@@ -225,11 +225,12 @@
       <section class="panel" aria-labelledby="h-cover">
         <h2 id="h-cover"><span class="exhibit-no">Exhibit 2</span> The subset cover — revoke by clicking</h2>
         <p class="panel-lead">
-          The Naor–Naor–Lotspiech idea: give each subscriber keys tied to <em>subtrees</em> of a
-          binary tree, and to broadcast, cover exactly the non-revoked leaves with a few subtrees
-          and wrap the session key once per cover set. Click subscribers below to revoke them and
-          watch the cover recompute. Revoked receivers stop when they find no usable cover entry.
-          The remaining subscribers keep their setup keys.
+          Naor–Naor–Lotspiech cover exactly the non-revoked leaves with disjoint sets.
+          Complete subtree uses whole subtrees. Subset difference can use a subtree with a
+          descendant subtree removed. The sender wraps a fresh session key once per cover set.
+          Click subscribers below to revoke them and watch the cover recompute. Revoked
+          receivers stop when they find no usable entry. The other receivers use their
+          existing setup material to obtain the wrapping key, then unwrap the session key.
         </p>
         <div id="cover-app"></div>
       </section>

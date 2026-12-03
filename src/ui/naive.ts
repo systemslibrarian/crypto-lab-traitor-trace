@@ -44,7 +44,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       el('h3', { text: 'Design A — one shared group key' }),
       el('p', {
         class: 'panel-lead',
-        text: 'Every subscriber holds the same key, so one wrap serves all sixteen. Tiny header — until someone has to go.',
+        text: 'A shared group key protects one session-key wrap per broadcast. When someone is revoked, the separate group-key replacement below adds a one-time distribution cost.',
       }),
     )
     const groupKey = randomBytes(32)

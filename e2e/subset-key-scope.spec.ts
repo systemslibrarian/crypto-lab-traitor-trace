@@ -1,0 +1,25 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('cover distinguishes stored keys, derived wrapping keys and unwrapped session keys', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 })
+  await page.goto('./')
+  const panel = page.locator('section[aria-labelledby="h-cover"]')
+  await expect(panel).toContainText('a subtree with a descendant subtree removed')
+  await expect(panel).toContainText('use the stored full-set key')
+  await expect(panel.locator('#stat-sd')).toHaveText('1')
+  await panel.getByRole('button', { name: 'Revoke #7 + #12' }).click()
+  await expect(panel.locator('#stat-naive')).toHaveText('14')
+  await expect(panel.locator('#stat-cs')).toHaveText('6')
+  await expect(panel.locator('#stat-sd')).toHaveText('2')
+  await expect(panel).toContainText('authorized receivers derive a subset wrapping key from setup labels')
+  await panel.locator('#sub-cell-0').click()
+  await expect(panel.locator('#sub-detail')).toContainText('subscriber unwrapped')
+  await expect(panel.locator('#sub-detail')).toContainText('byte-for-byte identical')
+  await panel.getByText('Complete subtree (CS)', { exact: true }).click()
+  await expect(panel).toContainText('authorized receivers already hold the applicable subtree key')
+  await expect(panel.locator('#sub-detail')).toContainText('subscriber unwrapped')
+  const scan = await new AxeBuilder({ page }).include('section[aria-labelledby="h-cover"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+})

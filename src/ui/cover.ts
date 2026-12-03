@@ -111,9 +111,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       from a GGM construction: each internal node <em>i</em> has an initial label, walking to a child
       applies <code>HMAC-SHA-256(label, "left"/"right")</code>, and the key of S(i ∖ j) is
       <code>HMAC-SHA-256(label at j, "key")</code>. Subscriber <em>u</em> stores the 10 labels hanging
-      off its path — enough to derive the key of every subset that contains it and provably none that
-      exclude it. Revocation never touches any of this: it only changes which subset keys the
-      <em>header</em> uses.</p>
+      off its path. It derives a wrapping key from those labels for a subset it belongs to.
+      A separate full-set key serves the case with nobody revoked. Revocation changes which
+      wrapping keys the <em>header</em> uses while the setup labels and keys stay in place.</p>
     </details>
     <details class="expert"><summary>Why the SD cover needs at most 2r−1 wraps</summary>
       <p>The cover algorithm repeatedly merges the two revoked leaves whose meeting point is deepest,
@@ -181,7 +181,13 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
             ? 'everyone is revoked — the header is empty and nobody can decrypt'
             : `${active} wrapped ${active === 1 ? 'key' : 'keys'} instead of ${naiveCount} per-recipient wraps — with ${r} revoked`,
         ),
-        resultLine('Keys reissued by this revocation', 'ok', '0 — every remaining subscriber decrypts with a key it has held since setup'),
+        resultLine(
+          'Setup keys reissued',
+          'ok',
+          method === 'cs'
+            ? '0 — authorized receivers already hold the applicable subtree key'
+            : '0 — authorized receivers derive a subset wrapping key from setup labels or use the stored full-set key',
+        ),
       ]),
     )
 
@@ -320,7 +326,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
           resultLine(
             'Both sides compared',
             keysMatch ? 'ok' : 'alarm',
-            `subscriber derived ${hexShort(rep.sessionKey)} · center generated ${hexShort(lastSessionKey)} — ${keysMatch ? 'byte-for-byte identical' : 'MISMATCH'}`,
+            `subscriber unwrapped ${hexShort(rep.sessionKey)} · center generated ${hexShort(lastSessionKey)} — ${keysMatch ? 'byte-for-byte identical' : 'MISMATCH'}`,
           ),
         )
       }
