@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -33,6 +35,19 @@ jobs:
       - name: Build (typecheck gates the build)
         run: npm run build
       - uses: actions/configure-pages@v6
+      - name: Check the deployed bytes for the reviewed source
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '5415e833264cde24d74e8e546a5bec7ded14310c' ]]; then
+            expected=$(mktemp)
+            cat > "$expected" <<'SHA256'
+          4fbd64f48650ba0ca6e566dab59a656720d74b2ebcb9f768f1025f16b6a8c71f  dist/assets/index-CZfY1qxY.js
+          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
+          238b3e499d8b8db74f6ff36c066a44716dade8ef06ef3cc4c8fb0c1d28dc7d59  dist/index.html
+          SHA256
+            find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

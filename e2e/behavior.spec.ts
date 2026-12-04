@@ -11,11 +11,48 @@ async function boot(page: Page, hash = ''): Promise<void> {
   await expect(page.locator('#sub-cell-0')).toBeVisible({ timeout: 30_000 })
 }
 
-test('exhibit 1: revoking under a shared group key wraps one fresh key for 15 recipients', async ({ page }) => {
+test('exhibit 1: the broadcast uses the replacement group key sent to all 15 recipients', async ({ page }) => {
   await boot(page)
+  await page.evaluate(() => {
+    const importKey = crypto.subtle.importKey
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    const aesKeys = new WeakMap<CryptoKey, Uint8Array>()
+    let groupKey: Uint8Array | undefined
+    const matches: boolean[] = []
+    const bytesFor = (value: BufferSource) => ArrayBuffer.isView(value)
+      ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+      : new Uint8Array(value)
+    crypto.subtle.importKey = new Proxy(importKey, {
+      async apply(target, receiver, args) {
+        const key: CryptoKey = await Reflect.apply(target, receiver, args)
+        if (args[0] === 'raw' && key.algorithm.name === 'AES-GCM') {
+          aesKeys.set(key, bytesFor(args[1]).slice())
+        }
+        return key
+      },
+    })
+    crypto.subtle.encrypt = (algorithm, key, data) => {
+      // This local receipt retains only which calls used the same input bytes.
+      if (matches.length === 0) groupKey = aesKeys.get(key)
+      const bytes = bytesFor(data)
+      matches.push(groupKey !== undefined &&
+        bytes.length === groupKey.length &&
+        bytes.every((byte, i) => byte === groupKey?.[i]))
+      // First the shared-key broadcast and its distributions, then Design B.
+      if (matches.length === 31) {
+        document.documentElement.dataset.sharedGroupKeyMatches = String(
+          matches.slice(1, 16).filter(Boolean).length,
+        )
+        crypto.subtle.importKey = importKey
+        crypto.subtle.encrypt = encrypt
+      }
+      return encrypt(algorithm, key, data)
+    }
+  })
   await page.locator('#naive-revoke').click()
   await expect(page.locator('#naive-app')).toContainText('15 subscriber wraps (900 wrapped-key bytes)')
   await expect(page.locator('#naive-app')).toContainText('none — revocation is just dropping a wrap')
+  await expect(page.locator('html')).toHaveAttribute('data-shared-group-key-matches', '15')
 })
 
 test('exhibit 2: revoke #7+#12 shows the real header numbers (SD=2, CS=6, naive=14)', async ({ page }) => {

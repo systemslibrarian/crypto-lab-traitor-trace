@@ -44,9 +44,10 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       el('h3', { text: 'Design A — one shared group key' }),
       el('p', {
         class: 'panel-lead',
-        text: 'A shared group key protects one session-key wrap per broadcast. When someone is revoked, the separate group-key replacement below adds a one-time distribution cost.',
+        text: 'A shared group key protects one session-key wrap per broadcast. After revocation, the new broadcast uses the replacement group key distributed below.',
       }),
     )
+    // The broadcast and its one-time replacement envelopes must use the same group key.
     const groupKey = randomBytes(32)
     const sessionWrap = await aesGcmSeal(groupKey, randomBytes(32))
     const stackA = el('div', { class: 'entry-stack' }, [
@@ -58,12 +59,11 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     cardA.append(stackA)
     if (revoked) {
       const rekeyStack = el('div', { class: 'entry-stack' })
-      const freshGroupKey = randomBytes(32)
-      let rekeyBytes = 0
+        let rekeyBytes = 0
       for (let u = 0; u < N; u++) {
         if (u === REVOKEE) continue
         const personal = await csNodeKey(lab.master, leafNode(u))
-        const wrap = await aesGcmSeal(personal, freshGroupKey)
+        const wrap = await aesGcmSeal(personal, groupKey)
         rekeyBytes += sealedSize(wrap)
         rekeyStack.append(
           el('div', {
@@ -74,7 +74,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       }
       cardA.append(
         el('p', {
-          text: `${subLabel(REVOKEE)} knows the group key, so locking them out means a fresh group key delivered individually to each of the other 15 subscribers — all 15 wraps below just ran for real:`,
+          text: `${subLabel(REVOKEE)} knows the group key, so locking them out means distributing the replacement key used above to each of the other 15 subscribers. The 15 wraps below protect that same key:`,
         }),
         rekeyStack,
         resultLine('Fresh group key', 'alarm', `15 subscriber wraps (${rekeyBytes} wrapped-key bytes)`),
@@ -126,7 +126,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     grid.replaceChildren(cardA, cardB)
     summary.replaceChildren(
       verdictCard('warn', [
-        resultLine('Design A cost', revoked ? 'alarm' : 'neutral', revoked ? 'revocation touched all 15 remaining subscribers' : '1 header entry, but revocation will touch everyone'),
+        resultLine('Design A cost', revoked ? 'alarm' : 'neutral', revoked ? 'revocation touched all 15 remaining subscribers' : '1 header entry. Revocation requires reaching each remaining subscriber.'),
         resultLine('Design B cost', 'neutral', `${revoked ? 15 : 16} header entries on every broadcast`),
         resultLine(
           'The question',
