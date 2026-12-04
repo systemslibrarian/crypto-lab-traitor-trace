@@ -56,48 +56,15 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '98c12b9526aea86dc5e8f63776328dbad6d184a5' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'f492e923aebaa7a5f8a6103949523d87a0d5adad49a11e91e2450d483ebd7c30'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:coverage
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/core/tree.test.ts src/core/bytes.test.ts
+      - name: Unit tests + coverage thresholds (src/core)
+        run: npm run test:coverage
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Bundle-size budget
         run: npm run check:budget
       - name: Install Playwright browsers
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npx playwright install --with-deps
-      - name: Install Chromium for the scoped lesson checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: npx playwright install chromium
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          ALL_BROWSERS=1 npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --project=chromium --workers=2 e2e/classroom-broadcast.spec.ts --grep 'copied classroom|rapid revoke|preserves exact text'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          bbcb2235ca216a674001801ef73e9561435d18c4344f7ad9e3803481f6800295  dist/assets/index-B4ExyBzS.js
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          2bfb08bb3e4d31eb919add9950a61955cddd04850e381c6e6f5f7a5214a02404  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Browser gates — behavior + axe a11y, both themes, chromium/firefox/webkit + mobile
+        run: npm run test:a11y
+        env:
+          ALL_BROWSERS: '1'
