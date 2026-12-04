@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '4770ccaddcb1ffd9164c6d2d6e27b8af8afe22ad' ]]; then
+             [[ "$(git rev-parse HEAD^)" == 'eb26dbb3d71c519b26748ae4745505b4ce4b2f93' ]]; then
             source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
             test "$source" = '74e45ad9095430b03b1d0ae9bd56a0048cc5cf30fc9350103e244dad8a247f46'
             echo 'approved=true' >> "$GITHUB_OUTPUT"
@@ -75,7 +75,7 @@ jobs:
         run: npm run check:budget
       - name: Install Playwright browsers
         run: |
-          if [[ "${ steps.spdz-publication.outputs.approved }" == true ]]; then
+          if [[ "${{ steps.spdz-publication.outputs.approved }}" == true ]]; then
             npx playwright install chromium
           else
             npx playwright install --with-deps
