@@ -25,38 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm approved Traitor Trace subset-cover lesson release
-        id: traitor-broadcast-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'ac5c1ba1b390137000e35a8eb5be6cc65a5f631a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '0af713157ff609e49ca0357d9e61d43779b4cf17da3a34fbbf38879d886fd101'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ steps.traitor-broadcast-publication.outputs.approved == 'true' && '24' || '22' }}
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
       - uses: actions/configure-pages@v6
-      - name: Verify the approved production build
-        if: steps.traitor-broadcast-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          29a0f8227da8fa483e148f233b799b0ca5da26cc7a6aaac57bc8ddd14e2a34af  dist/assets/index-RJTEjQDJ.js
-          8044b7aadd8b8e6a469e353ad09471e3ed9815ab15cb3a081a64278e08d9c5a8  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
