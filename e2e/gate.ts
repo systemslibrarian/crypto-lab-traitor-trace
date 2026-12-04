@@ -1235,7 +1235,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.locator('#revoke-accused').click();
   await expect(page.locator('#trace-app')).toContainText('After revoking', { timeout: 120_000 });
-  await expect(page.locator('#trace-app')).toContainText('the box is dead');
+  await expect(page.locator('#trace-app')).toContainText('returned no plaintext for this broadcast');
   await scanAt('trace-and-revoke complete: the box decrypts nothing');
 
   // Two traitors: the same tracer, now with a coalition inside the box.
@@ -1248,7 +1248,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#trace-app')).toContainText('Candidate credential', { timeout: 120_000 });
   await scanAt('the coalition box traced');
 
-  await openDetails(page, 'Why a lone decoder cannot dodge this');
+  await openDetails(page, 'When the single-credential model works');
   await scanAt('Exhibit 3’s expert disclosure open');
 
   // ── Exhibit 4: the honest limit ──────────────────────────────────────────

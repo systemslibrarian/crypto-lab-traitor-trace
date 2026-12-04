@@ -53,19 +53,15 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
 
   mount.insertAdjacentHTML(
     'beforeend',
-    `<details class="expert"><summary>Why a lone decoder cannot dodge this</summary>
-      <p>A probe with boundary <em>b</em> gives every subscriber below <em>b</em> a dud session key —
-      wrapped, like the real one, in a perfectly valid AES-GCM entry under that subscriber's own key.
-      A box holding ONE subscriber's keys sees only its own entry. When that entry works, the probe is
-      byte-for-byte indistinguishable from ordinary traffic, so refusing to answer would make the box
-      useless as a product; when the entry yields a dud, the box may well realize it is being probed —
-      but it cannot decrypt, and silence is exactly what the tracer expected to see. Either way the
-      binary search closes in. This argument is specific to single-key boxes; Exhibit 4 shows precisely
-      how it breaks for coalitions.</p>
+    `<details class="expert"><summary>When the single-credential model works</summary>
+      <p>The exercise assumes a decoder returns plaintext whenever it can open the input.
+      With one eligible credential, the probe responses then change from plaintext to silence
+      at one boundary. The search uses that boundary to name a candidate credential.
+      A response policy outside this model can invalidate the inference.</p>
     </details>`,
   )
 
-  buildBtn.addEventListener('click', () => {
+  buildBtn.addEventListener('click', async () => {
     if (busy) return
     traitors = checks.flatMap((c, u) => (c.checked ? [u] : []))
     scenarioSet({ t: traitors.map((u) => String(u + 1)).join(',') || null })
@@ -73,7 +69,15 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
     decoder = { rings: traitors.map((u) => lab.rings[u]) }
     clear(probeLog)
     clear(verdictBox)
-    void showDecoder()
+    busy = true
+    traceBtn.disabled = true
+    buildBtn.disabled = true
+    try {
+      await showDecoder()
+    } finally {
+      buildBtn.disabled = false
+      busy = false
+    }
   })
 
   async function showDecoder(): Promise<void> {
@@ -88,17 +92,19 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
       traceBtn.disabled = true
       return
     }
-    // The breach moment: real crypto succeeds, and that success IS the alarm.
     const { bc } = await encryptBroadcast(lab.master, 'sd', new Set(), 'subscriber-only broadcast')
     const opened = await decoderOpens(decoder, bc)
+    const didOpen = opened !== null
     decoderBox.append(
-      verdictCard('alarm', [
+      verdictCard(didOpen ? 'alarm' : 'warn', [
         el('h3', { text: `A pirate decoder appears (${traitors.length} key ${traitors.length === 1 ? 'set' : 'sets'} inside — the tracer doesn't know that)` }),
-        resultLine('AES-GCM result', 'ok', opened !== null ? `opened a subscribers-only broadcast: “${opened}”` : 'failed to decrypt'),
-        resultLine('Security verdict', 'alarm', 'BREACH — valid decryption by a box nobody authorized. The crypto worked; the system is compromised.'),
+        resultLine('AES-GCM result', didOpen ? 'ok' : 'neutral', didOpen ? `opened a subscribers-only broadcast: “${opened}”` : 'no plaintext returned for this broadcast'),
+        resultLine('Security verdict', didOpen ? 'alarm' : 'neutral', didOpen
+          ? 'BREACH — this decoder opened the subscribers-only broadcast'
+          : 'Inconclusive — this broadcast did not establish a breach'),
       ]),
     )
-    traceBtn.disabled = false
+    traceBtn.disabled = !didOpen
   }
 
   traceBtn.addEventListener('click', () => {
@@ -140,9 +146,9 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
       const result = await traceTraitor(lab.master, decoder, 'greedy', () => 0, revoked, renderStep)
       if (result.accused === null) {
         verdictBox.append(
-          verdictCard('ok', [
-            resultLine('Tracer output', 'neutral', 'the box would not decrypt anything — nothing left to trace'),
-            resultLine('Security verdict', 'ok', 'a dead decoder is a solved problem'),
+          verdictCard('warn', [
+            resultLine('Opening probe', 'neutral', 'the decoder returned no plaintext for this input'),
+            resultLine('Trace status', 'neutral', 'inconclusive: no candidate credential was identified'),
           ]),
         )
         return
@@ -182,18 +188,18 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
       const alive = answer.output !== null
       const lines = [
         el('h3', { text: `After revoking ${[...revoked].map(subLabel).join(', ')}` }),
-        resultLine('Honest subscribers', 'ok', `${N - revoked.size} still decrypt with unchanged keys; header is ${bc.header.length} wraps`),
+        resultLine('Eligible subscribers', 'neutral', `${N - revoked.size} remain eligible; the header carries ${bc.header.length} wraps`),
         resultLine(
           'Pirate box vs new broadcast',
           alive ? 'alarm' : 'ok',
           alive
-            ? 'still decrypts — more stolen keys remain inside'
-            : 'no header entry addresses any key it holds; nothing unwraps — the box is dead',
+            ? 'opened this broadcast after revocation'
+            : 'returned no plaintext for this broadcast',
         ),
         resultLine(
           'Security verdict',
           alive ? 'warn' : 'ok',
-          alive ? 'trace again: probes now treat revoked keys as dead, so the search finds the next traitor' : 'trace-and-revoke complete: every stolen key set found and shut off',
+          alive ? 'the configured decoder still has access in this trial' : 'access stopped for the configured decoder in this trial',
         ),
       ]
       verdictBox.append(verdictCard(alive ? 'warn' : 'ok', lines))

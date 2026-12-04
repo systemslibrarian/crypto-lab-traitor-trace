@@ -253,10 +253,9 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
     'beforeend',
     `<details class="expert"><summary>The bound, stated precisely</summary>
       <p><strong>What this page's tracer guarantees.</strong> It is a one-query-per-probe deterministic
-      binary search. It always identifies the traitor when the decoder holds ONE subscriber's keys, and
-      always identifies SOME coalition member when the decoder answers deterministically whenever it can
-      decrypt (both are covered by this repo's test suite). Trace-and-revoke then removes traitors one
-      per round.</p>
+      binary search. In this model, a decoder that always decrypts what it can and holds at least one
+      eligible credential yields one of its credentials. This applies to single-credential and
+      pooled-credential decoders. Trace-and-revoke removes the indicated credential each round.</p>
       <p><strong>Where it fails, and why.</strong> A coalition's box holds entries at two positions. On a
       probe whose boundary falls strictly between them, one entry recovers a key that opens the payload
       while the other entry authenticates but yields a dud — an asymmetry no honest broadcast produces.
@@ -267,8 +266,9 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
       <p><strong>What NNL actually do about it.</strong> The full Naor–Naor–Lotspiech subset-tracing
       procedure repeats queries to estimate the box's decryption <em>probability</em> on each hybrid and
       partitions suspicion by subsets rather than a single boundary. Under its model — a resettable,
-      stateless box that must keep decrypting with probability above a usefulness threshold — it traces
-      coalitions of ANY size, at the cost of far more probes. Tracing against stateful or
+      decoder that can be reset and starts above a usefulness threshold — it identifies an implicated
+      credential or finds a recipient partition that drops decoder success below that threshold.
+      The result holds for coalitions of any size under the stated model. Tracing against stateful or
       self-destructing pirates is a genuinely harder problem beyond this demo's scope.</p>
     </details>`,
   )

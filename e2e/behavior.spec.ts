@@ -43,14 +43,14 @@ test('exhibit 2: revoke #7+#12 shows the real header numbers (SD=2, CS=6, naive=
 test('exhibit 3: a decoder built from #12 is a BREACH, gets accused, and dies on revocation', async ({ page }) => {
   await boot(page)
   await page.locator('#build-decoder').click()
-  await expect(page.locator('#trace-app')).toContainText('BREACH — valid decryption by a box nobody authorized')
+  await expect(page.locator('#trace-app')).toContainText('BREACH — this decoder opened the subscribers-only broadcast')
   await page.locator('#run-trace').click()
   await expect(page.locator('#revoke-accused')).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('#trace-app')).toContainText('subscriber #12’s credential is the candidate')
   await expect(page.locator('#trace-app')).toContainText('CORRECT — you did copy #12’s keys')
   await page.locator('#revoke-accused').click()
-  await expect(page.locator('#trace-app')).toContainText('the box is dead', { timeout: 30_000 })
-  await expect(page.locator('#trace-app')).toContainText('trace-and-revoke complete')
+  await expect(page.locator('#trace-app')).toContainText('returned no plaintext for this broadcast', { timeout: 30_000 })
+  await expect(page.locator('#trace-app')).toContainText('access stopped for the configured decoder in this trial')
 })
 
 test('exhibit 4: pooled revoked keys open nothing; the box can see a probe', async ({ page }) => {

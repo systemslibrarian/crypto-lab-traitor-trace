@@ -27,8 +27,8 @@ session keys wrapped in perfectly valid GCM entries) plus a binary search over w
 pirate box goes silent.
 
 **Security model, honestly scoped:** confidentiality against any coalition of revoked
-subscribers (no collusion bound); exact tracing of any single traitor; tracing of a coalition
-member when the decoder always decrypts what it can; and a demonstrated **failure** of this
+subscribers (no collusion bound); tracing to one configured credential when the toy decoder
+has an eligible credential and always decrypts what it can; and a demonstrated **failure** of this
 simple tracer against an evasive coalition — including framing an innocent subscriber. This
 traces *keys*, not media: a pirate who re-streams decrypted content is outside the scheme's
 power. **Not production crypto — a teaching demo** (16 subscribers instead of millions; the
@@ -56,7 +56,7 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
 4. **Collusion — the honest limit** — two revoked subscribers pool keys and still open
    nothing; a "look through the box's eyes" view shows one probe from the decoder's side
    (one of its entries opens the payload, the other authenticates but yields a dud — an
-   asymmetry honest traffic never shows, and the reason a lone box can never dodge); then the
+   difference from ordinary broadcasts in the model); then the
    evasive coalition box answers detected probes by coin flip and drags 25 tracing runs across
    the roster, framing innocents. The bound is stated precisely in-page, along with what the
    full NNL procedure does about it.
