@@ -250,9 +250,10 @@
       <section class="panel" aria-labelledby="h-collusion">
         <h2 id="h-collusion"><span class="exhibit-no">Exhibit 4</span> Collusion — the honest limit</h2>
         <p class="panel-lead">
-          Two traitors pool their keys. The encryption itself doesn't care — pooled
-          <em>revoked</em> keys still open nothing, no matter how many collude. Tracing is the
-          delicate part: when the decoder always decrypts what it can and retains at least one
+          For a new broadcast, the cover excludes revoked recipients. Pooling only their keys
+          does not restore access to that broadcast. Previously issued ciphertext stays readable
+          with the same keys that could open it before revocation. Tracing has a separate
+          assumption: when the decoder always decrypts what it can and retains at least one
           eligible credential, this model identifies one of the decoder's credentials. But a coalition box that
           notices it's being probed and answers by coin flip can drag the binary search onto an
           innocent subscriber. Run it and watch the guarantee end.

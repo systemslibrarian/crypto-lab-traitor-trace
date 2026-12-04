@@ -4,6 +4,9 @@ import { expect, test } from '@playwright/test'
 test('rapid revoke and restore show one result for the current choice', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 850 })
   await page.goto('.')
+  const revocationScope = page.locator('[aria-labelledby=h-collusion] .panel-lead')
+  await expect(revocationScope).toContainText('For a new broadcast, the cover excludes revoked recipients.')
+  await expect(revocationScope).toContainText('that could open it before revocation.')
   const panel = page.locator('#naive-app')
   const toggle = panel.locator('#naive-revoke')
   const shared = panel.locator('.naive-card').first()
