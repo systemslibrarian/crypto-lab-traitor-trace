@@ -1,6 +1,37 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test('a copied classroom settings link restores the cover without carrying message text', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => sessionStorage.setItem('copied-settings', value) },
+    })
+  })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const input = cover.getByLabel('Broadcast message:')
+  const initial = await input.inputValue()
+  await cover.getByRole('radio', { name: 'Complete subtree (CS)' }).check()
+  await cover.getByRole('button', { name: 'Revoke #7 + #12' }).click()
+  await input.fill('Private classroom sample 🍎')
+  await expect(cover.locator('#stat-cs')).toHaveText('6')
+  await cover.getByRole('button', { name: 'Copy scenario link' }).click()
+  await expect(cover.locator('.copy-status')).toContainText('broadcast text and session keys stay in this tab')
+  const copied = await page.evaluate(() => sessionStorage.getItem('copied-settings'))
+  expect(copied).not.toBeNull()
+  const link = new URL(copied!)
+  const settings = new URLSearchParams(link.hash.slice(1))
+  expect(settings.get('m')).toBe('cs')
+  expect(settings.get('r')).toBe('7,12')
+  expect(decodeURIComponent(link.hash)).not.toContain('Private classroom sample')
+  const reopened = await page.context().newPage()
+  await reopened.goto(copied!)
+  const restored = reopened.locator('#cover-app')
+  await expect(restored.getByRole('radio', { name: 'Complete subtree (CS)' })).toBeChecked()
+  await expect(restored.locator('#stat-cs')).toHaveText('6')
+  await expect(restored.getByLabel('Broadcast message:')).toHaveValue(initial)
+})
+
 test('rapid revoke and restore show one result for the current choice', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 850 })
   await page.goto('.')

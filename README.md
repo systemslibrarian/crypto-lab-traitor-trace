@@ -83,11 +83,12 @@ in the Media Key Block, the 2007 processing-key leak, what revocation could and 
 Revoke subscribers by clicking tree leaves, switch CS/SD covers, broadcast your own message,
 build a pirate decoder, run the trace, and push the tracer past its guarantee.
 
-Every configuration is linkable: **Copy scenario link** serializes the method, revocation
+The classroom settings are linkable: **Copy scenario link** serializes the method, revocation
 set, selected subscriber, decoder composition, and the collusion strategy + PRNG seed into
 the URL hash (e.g. `#m=sd&r=7,12&s=1&ca=4&cb=13&st=evasive&seed=424242`), so a lecture
-slide or issue report can reopen the exact state under discussion — including a
-byte-identical collusion histogram.
+slide or issue report can restore those settings. The message stays in the
+current tab. Opening the link starts with the default message and generates fresh keys.
+The seeded histogram can be reproduced separately from the broadcast bytes.
 
 ## What Can Go Wrong
 

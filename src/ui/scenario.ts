@@ -55,7 +55,7 @@ export function createCopyLinkControl(): HTMLElement {
   btn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(location.href)
-      status.textContent = ' ✓ copied — the link reopens this exact scenario'
+      status.textContent = ' ✓ settings copied — broadcast text and session keys stay in this tab'
     } catch {
       status.textContent = ` copy failed — the address bar URL is the link`
     }
