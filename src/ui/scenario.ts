@@ -41,6 +41,33 @@ export function scenarioSet(entries: Record<string, string | null>): void {
   history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search)
 }
 
+const singleSubscriber = /^(?:[1-9]|1[0-6])$/
+const subscriberList = /^(?:[1-9]|1[0-6])(?:,(?:[1-9]|1[0-6]))*$/
+const settingPatterns: Readonly<Record<string, RegExp>> = {
+  m: /^(?:cs|sd)$/,
+  s: singleSubscriber,
+  r: subscriberList,
+  t: subscriberList,
+  ca: singleSubscriber,
+  cb: singleSubscriber,
+  st: /^(?:greedy|evasive)$/,
+  seed: /^[0-9]{1,16}$/,
+}
+
+function shareableScenarioUrl(): string {
+  const url = new URL(location.origin)
+  url.pathname = location.pathname
+  const settings = new URLSearchParams()
+  for (const [key, pattern] of Object.entries(settingPatterns)) {
+    const value = scenarioGet(key)
+    if (value && pattern.test(value) && (key !== 'seed' || Number.isSafeInteger(Number(value)))) {
+      settings.set(key, value)
+    }
+  }
+  url.hash = settings.toString()
+  return url.href
+}
+
 /** The copy-link control; feedback lands in an aria-live status span. */
 export function createCopyLinkControl(): HTMLElement {
   const wrap = document.createElement('span')
@@ -52,14 +79,29 @@ export function createCopyLinkControl(): HTMLElement {
   status.setAttribute('role', 'status')
   status.setAttribute('aria-live', 'polite')
   status.className = 'copy-status'
+  const manual = document.createElement('a')
+  manual.hidden = true
+  manual.textContent = 'Scenario settings link'
+  let attempt = 0
   btn.addEventListener('click', async () => {
+    const current = ++attempt
+    const link = shareableScenarioUrl()
+    manual.hidden = true
+    status.textContent = ' Copying settings…'
     try {
-      await navigator.clipboard.writeText(location.href)
-      status.textContent = ' ✓ settings copied — broadcast text and session keys stay in this tab'
+      await navigator.clipboard.writeText(link)
+      if (current === attempt) {
+        status.textContent = link === shareableScenarioUrl()
+          ? ' ✓ settings copied — broadcast text and session keys stay in this tab'
+          : ' Earlier settings copied. Copy again for the current settings.'
+      }
     } catch {
-      status.textContent = ` copy failed — the address bar URL is the link`
+      if (current !== attempt) return
+      status.textContent = ' Clipboard copy failed. Copy the link manually. '
+      manual.href = shareableScenarioUrl()
+      manual.hidden = false
     }
   })
-  wrap.append(btn, status)
+  wrap.append(btn, status, manual)
   return wrap
 }

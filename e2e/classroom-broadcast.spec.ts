@@ -7,7 +7,7 @@ test('a copied classroom settings link restores the cover without carrying messa
       value: { writeText: async (value: string) => sessionStorage.setItem('copied-settings', value) },
     })
   })
-  await page.goto('.')
+  await page.goto('.?visitor=classroom-only#note=private-draft')
   const cover = page.locator('#cover-app')
   const input = cover.getByLabel('Broadcast message:')
   const initial = await input.inputValue()
@@ -23,6 +23,8 @@ test('a copied classroom settings link restores the cover without carrying messa
   const settings = new URLSearchParams(link.hash.slice(1))
   expect(settings.get('m')).toBe('cs')
   expect(settings.get('r')).toBe('7,12')
+  expect(settings.has('note')).toBe(false)
+  expect(link.search).toBe('')
   expect(decodeURIComponent(link.hash)).not.toContain('Private classroom sample')
   const reopened = await page.context().newPage()
   await reopened.goto(copied!)
@@ -30,6 +32,29 @@ test('a copied classroom settings link restores the cover without carrying messa
   await expect(restored.getByRole('radio', { name: 'Complete subtree (CS)' })).toBeChecked()
   await expect(restored.locator('#stat-cs')).toHaveText('6')
   await expect(restored.getByLabel('Broadcast message:')).toHaveValue(initial)
+})
+
+test('clipboard refusal offers a clean scenario link for the current cover', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError') } },
+    })
+  })
+  await page.goto('.?visitor=classroom-only#r=7,12&note=private-draft')
+  const cover = page.locator('#cover-app')
+  const copy = cover.getByRole('button', { name: 'Copy scenario link' })
+  await copy.press('Enter')
+  await expect(copy).toBeFocused()
+  await expect(cover.locator('.copy-status')).toContainText('Clipboard copy failed')
+  const fallback = cover.getByRole('link', { name: 'Scenario settings link' })
+  await expect(fallback).toBeVisible()
+  const url = new URL((await fallback.getAttribute('href'))!)
+  expect(url.search).toBe('')
+  expect(new URLSearchParams(url.hash.slice(1)).get('r')).toBe('7,12')
+  expect(new URLSearchParams(url.hash.slice(1)).has('note')).toBe(false)
+  const { violations } = await new AxeBuilder({ page }).include('#cover-app .controls-row')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
 })
 
 test('rapid revoke and restore show one result for the current choice', async ({ page }) => {

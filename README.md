@@ -91,7 +91,7 @@ set, selected subscriber, decoder composition, and the collusion strategy + PRNG
 the URL hash (e.g. `#m=sd&r=7,12&s=1&ca=4&cb=13&st=evasive&seed=424242`), so a lecture
 slide or issue report can restore those settings. The message stays in the
 current tab. Opening the link starts with the default message and generates fresh keys.
-The seeded histogram can be reproduced separately from the broadcast bytes.
+The copied link includes only supported settings, omitting incoming query parameters and unfamiliar fragments. The same cleaned link is available when clipboard access fails. The seeded histogram can be reproduced separately from the broadcast bytes.
 
 ## What Can Go Wrong
 
