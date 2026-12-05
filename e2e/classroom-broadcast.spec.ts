@@ -221,3 +221,28 @@ test('no narrow grid lets its tracks outgrow their own container', async ({ page
     ).toBeLessThanOrEqual(fit.boxRight + 0.5)
   }
 })
+
+test('a changed cover retires the previous membership highlight immediately', async ({ page }) => {
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  await cover.getByRole('button', { name: 'Revoke #7 + #12' }).click()
+  await expect(cover.locator('#stat-sd')).toHaveText('2')
+  await cover.locator('#sub-cell-0').press('Enter')
+  await expect(cover.locator('#sub-detail')).toContainText('AUTHORIZED')
+  await expect(cover.locator('.tree-svg .hot').first()).toBeVisible()
+
+  const transition = await cover.locator('#method-cs').evaluate((radio: HTMLInputElement) => {
+    const panel = radio.closest('#cover-app')!
+    radio.click()
+    return {
+      pending: panel.textContent?.includes('Updating the broadcast…'),
+      selectedPath: panel.querySelectorAll('.tree-svg .hot, .leaf-btn.hot').length,
+      oldVerdict: panel.textContent?.includes('AUTHORIZED'),
+    }
+  })
+  expect(transition).toEqual({ pending: true, selectedPath: 0, oldVerdict: false })
+
+  await expect(cover.locator('#stat-cs')).toHaveText('6')
+  await expect(cover.locator('#sub-detail')).toContainText('AUTHORIZED')
+  await expect(cover.locator('.tree-svg .hot').first()).toBeVisible()
+})

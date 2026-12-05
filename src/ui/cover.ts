@@ -136,6 +136,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     const token = ++runToken
     ++detailToken
     lastBroadcast = null
+    tree.setFocus(null)
     clear(coverStatus)
     coverStatus.append(el('p', { text: 'Updating the broadcast…' }))
     clear(headerCol)
