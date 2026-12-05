@@ -54,8 +54,9 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
    subscribers-only broadcast (crypto: valid ✓ / verdict: BREACH ✗), then the simulation
    reports a subscriber credential under its decoder assumptions. Trace-and-revoke checks
    whether the simulated decoder retains access after that credential is revoked.
-4. **Collusion — the honest limit** — two revoked subscribers pool keys and still open
-   nothing; a "look through the box's eyes" view shows one probe from the decoder's side
+4. **Collusion — the honest limit** — two revoked subscribers cannot open a new broadcast
+   with their pooled keys. An earlier broadcast stays readable with the keys that could open it.
+   A "look through the box's eyes" view shows one probe from the decoder's side
    (one of its entries opens the payload, the other authenticates but yields a dud — an
    difference from ordinary broadcasts in the model); then the
    evasive coalition box answers detected probes by coin flip and drags 25 tracing runs across
@@ -68,8 +69,9 @@ in the Media Key Block, the 2007 processing-key leak, what revocation could and 
 
 ## When to Use It
 
-- Teaching how one ciphertext can address an arbitrary authorized subset without per-recipient
-  cost, and why "revocation without rekeying" is the hard requirement.
+- Teaching how one payload ciphertext can serve an arbitrary authorized subset. Wrapping
+  savings depend on the revocation pattern. With alternating revoked leaves, Complete
+  Subtree needs one wrap per remaining subscriber. Setup keys stay in place.
 - Showing the difference between a cryptographic result and a security verdict — forged/pirate
   decryptions that *succeed* are rendered as alarms, not green checkmarks.
 - Demonstrating black-box traitor tracing and its precise limits, including a live false

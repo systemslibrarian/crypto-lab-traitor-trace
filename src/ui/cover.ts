@@ -166,6 +166,10 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     const r = revoked.size
     const naiveCount = N - r
     const active = method === 'cs' ? cs.length : sd.length
+    const wrapLabel = `${active} wrapped ${active === 1 ? 'key' : 'keys'}`
+    const comparison = active === naiveCount
+      ? `${wrapLabel} — the same count as per-recipient wrapping`
+      : `${wrapLabel} instead of ${naiveCount} per-recipient wraps`
     coverStatus.append(
       verdictCard(r > 0 ? 'ok' : 'warn', [
         resultLine(
@@ -180,7 +184,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
           'ok',
           naiveCount === 0
             ? 'everyone is revoked — the header is empty and nobody can decrypt'
-            : `${active} wrapped ${active === 1 ? 'key' : 'keys'} instead of ${naiveCount} per-recipient wraps — with ${r} revoked`,
+            : `${comparison} — with ${r} revoked`,
         ),
         resultLine(
           'Setup keys reissued',
