@@ -68,6 +68,9 @@ test('rapid revoke and restore show one result for the current choice', async ({
   const shared = panel.locator('.naive-card').first()
   const individual = panel.locator('.naive-card').last()
   await expect(individual).toContainText('16 entries, 960 wrapped-key bytes')
+  await expect(shared).toContainText('Each view generates an independent example')
+  await expect(shared.locator('.entry-bar').first()).toContainText('60 wrapped-key bytes')
+  await expect(panel.locator('[aria-live]')).toContainText('The number of wraps depends on the revocation pattern.')
   const transition = await toggle.evaluate((button: HTMLButtonElement) => {
     button.focus()
     button.click()
@@ -82,6 +85,7 @@ test('rapid revoke and restore show one result for the current choice', async ({
   await expect(panel).not.toContainText('900 wrapped-key bytes')
   await toggle.press('Enter')
   await expect(shared).toContainText('15 subscriber wraps (900 wrapped-key bytes)')
+  await expect(panel.locator('[aria-live]')).toContainText('1 broadcast wrap, plus 15 one-time replacement-key wraps')
   await expect(individual).toContainText('15 entries, 900 wrapped-key bytes')
   const { violations } = await new AxeBuilder({ page })
     .include('#naive-app')

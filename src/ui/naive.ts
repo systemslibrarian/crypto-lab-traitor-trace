@@ -44,7 +44,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       el('h3', { text: 'Design A — one shared group key' }),
       el('p', {
         class: 'panel-lead',
-        text: 'A shared group key protects one session-key wrap per broadcast. After revocation, the new broadcast uses the replacement group key distributed below.',
+        text: 'A shared group key protects one session-key wrap per broadcast. Each view generates an independent example. In the revocation view, the broadcast uses the same replacement key that is wrapped separately for the remaining subscribers.',
       }),
     )
     // The broadcast and its one-time replacement envelopes must use the same group key.
@@ -53,7 +53,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     const stackA = el('div', { class: 'entry-stack' }, [
       el('div', {
         class: 'entry-bar',
-        text: `header entry 1/1 · wrap ${hexShort(sessionWrap.ct)} · ${sealedSize(sessionWrap)} B`,
+        text: `header entry 1/1 · wrap ${hexShort(sessionWrap.ct)} · ${sealedSize(sessionWrap)} wrapped-key bytes`,
       }),
     ])
     cardA.append(stackA)
@@ -80,7 +80,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
         resultLine('Fresh group key', 'alarm', `15 subscriber wraps (${rekeyBytes} wrapped-key bytes)`),
       )
     } else {
-      cardA.append(resultLine('Group key replacement', 'neutral', 'none — nobody has been revoked yet'))
+      cardA.append(resultLine('Group key replacement', 'neutral', 'none required in the no-revocation example'))
     }
 
     // --- Design B: one wrap per recipient ------------------------------
@@ -126,12 +126,12 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     grid.replaceChildren(cardA, cardB)
     summary.replaceChildren(
       verdictCard('warn', [
-        resultLine('Design A cost', revoked ? 'alarm' : 'neutral', revoked ? 'revocation touched all 15 remaining subscribers' : '1 header entry. Revocation requires reaching each remaining subscriber.'),
+        resultLine('Design A cost', revoked ? 'alarm' : 'neutral', revoked ? '1 broadcast wrap, plus 15 one-time replacement-key wraps' : '1 broadcast wrap. Revocation also requires one replacement-key wrap per remaining subscriber.'),
         resultLine('Design B cost', 'neutral', `${revoked ? 15 : 16} header entries on every broadcast`),
         resultLine(
           'The question',
           'warn',
-          'can one ciphertext stay small AND revoke without touching anyone? Exhibit 2 says yes.',
+          'Exhibit 2 keeps receivers’ installed keys and changes which sets receive a wrap. The number of wraps depends on the revocation pattern.',
         ),
       ]),
     )

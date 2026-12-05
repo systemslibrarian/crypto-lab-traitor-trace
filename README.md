@@ -38,11 +38,14 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
 
 1. **The naive corner** — both baselines with real key wraps: one shared group key (1-entry
    header, with a fresh group key wrapped once for each of the 15 remaining subscribers on
-   revocation). The next broadcast uses that replacement group key for its session-key wrap.
-   The other baseline wraps the fresh session key once per authorized recipient on every broadcast.
+   revocation). The revocation example uses the replacement group key for one broadcast wrap,
+   with the 15 one-time distribution wraps counted separately. Each view generates a fresh
+   example. The other baseline wraps the session key once per authorized recipient on every
+   broadcast.
 2. **The subset cover** — the headline mechanism. Click subscribers to revoke; the CS and SD
-   cover *subtrees light up as regions on the tree* (SD exclusions painted back out), the
-   header shrinks (e.g. revoke #7 + #12: SD = 2 wraps, CS = 6, naive = 14), and all sixteen
+   cover *subtrees light up as regions on the tree* (SD exclusions painted back out), and the
+   wrap count depends on the selected pattern. Revoking #7 and #12 uses 2 SD wraps or 6 CS
+   wraps, compared with 14 per-recipient wraps. All sixteen
    decoders are tested against the real ciphertext. Selecting a subscriber highlights its
    membership chain up to its one covering subset and compares both sides byte-for-byte:
    the session key it derived vs. the one the center generated. Each detail view renders the
