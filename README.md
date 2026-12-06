@@ -20,7 +20,7 @@ binary tree of subscribers, with **both** canonical instantiations built and com
   at `r = N`.
 
 Payloads and key wraps use WebCrypto **AES-256-GCM**. A subscriber with no usable header entry
-stops before GCM. An attempted key unwrap or payload open has its own authentication result.
+stops before GCM. An attempted key unwrap or payload open has its own tag result. The in-memory cover has no whole-header authentication or sender signature. The access verdict compares this receiver’s outcome with the current revocation setting.
 The wrap counter includes IV, encrypted key and tag, and excludes identifiers, framing and
 the payload. Tracing is black-box: crafted probe ciphertexts (dud
 session keys wrapped in perfectly valid GCM entries) plus a binary search over where the
@@ -49,7 +49,7 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
    decoders are tested against the real ciphertext. Selecting a subscriber highlights its
    membership chain up to its one covering subset and compares both sides byte-for-byte:
    the session key it derived vs. the one the center generated. Each detail view renders the
-   **header scan, any cryptographic result, and the security verdict as separate indicators**.
+   **header scan, any tag result, and this broadcast’s access verdict as separate indicators**.
    A forced wrong-key demonstration is separately labeled and requires a nonempty header.
    The displayed fingerprint identifies the saved setup key ring. The editor preserves the
    submitted UTF-8 text, including an empty message or a leading literal U+FEFF.

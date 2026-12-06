@@ -128,8 +128,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       <p>Each header entry is a subset identifier plus AES-256-GCM(subset key, session key):
       12-byte IV + 32-byte encrypted key + 16-byte tag = 60 bytes. The table counts these wrap bytes
       and excludes subset identifiers, transport framing and the separately encrypted payload.
-      A receiver with a usable entry authenticates the wrap and then the payload. A receiver with
-      no usable entry stops at the header scan.</p>
+      A receiver with a usable entry checks the AES-GCM tags on the wrapped key and the payload. These
+      checks cover the sealed objects under their keys. The cover header has no whole-header
+      authentication check or sender signature. A receiver with no usable entry stops at the header scan.</p>
     </details>`,
   )
 
@@ -340,23 +341,23 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'authentication failed' : 'skipped after key unwrap failed'),
       )
     }
-    // The security verdict is a SEPARATE judgment: did the system behave correctly?
-    const integrityHolds = rep.opened !== isRevoked
+    // Compare this subscriber’s observed result with the configured access rule.
+    const accessMatches = rep.opened !== isRevoked
     lines.push(
       resultLine(
-        'Security verdict',
-        integrityHolds ? 'ok' : 'alarm',
+        'Access verdict for this broadcast',
+        accessMatches ? 'ok' : 'alarm',
         isRevoked
-          ? integrityHolds
+          ? accessMatches
             ? 'LOCKED OUT — revocation holding, exactly as intended'
             : 'BREACH — a revoked subscriber decrypted; the system failed'
-          : integrityHolds
-            ? 'AUTHORIZED — decryption succeeded for a paying subscriber'
+          : accessMatches
+            ? 'AUTHORIZED — decryption succeeded for this authorized subscriber'
             : 'OUTAGE — an authorized subscriber was wrongly locked out',
       ),
       resultLine('Setup fingerprint', 'neutral', `${lab.fingerprints[selected]} — saved when this subscriber’s key ring was created`),
     )
-    detailBox.append(verdictCard(integrityHolds ? 'ok' : 'alarm', lines))
+    detailBox.append(verdictCard(accessMatches ? 'ok' : 'alarm', lines))
   }
 
   await refresh()

@@ -101,6 +101,10 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   const detail = cover.locator('#sub-detail')
   const message = '\uFEFFé'
   const input = cover.getByLabel('Broadcast message:')
+  await cover.getByText('What the wrapped-key byte count includes', { exact: true }).click()
+  await expect(cover.locator('.expert').filter({ hasText: 'What the wrapped-key byte count includes' }))
+    .toContainText('no whole-header authentication check or sender signature')
+  await cover.getByText('What the wrapped-key byte count includes', { exact: true }).click()
   await expect(cover.locator('#stat-cs')).toHaveText('1')
   await expect(cover.locator('#stat-sd')).toHaveText('1')
   await expect(cover.locator('#stat-naive')).toHaveText('16')
@@ -199,6 +203,7 @@ test('an empty cover stops at the header scan', async ({ page }) => {
   await expect(cover.getByText('Key wraps per broadcast', { exact: true })).toBeVisible()
   await expect(cover).toContainText('no subscriber has a usable key wrap for this broadcast')
   await expect(detail).toContainText('no usable entry among 0; normal processing stopped before AES-GCM')
+  await expect(detail).toContainText('Access verdict for this broadcast')
   await expect(detail).toContainText('LOCKED OUT')
   await expect(detail).not.toContainText('AES-GCM, forced anyway')
 })
