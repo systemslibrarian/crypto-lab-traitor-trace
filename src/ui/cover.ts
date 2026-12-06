@@ -20,6 +20,8 @@ import { rangeLabel, type Lab } from './lab'
 import { createCopyLinkControl, scenarioGet, scenarioSet, scenarioSubscribers } from './scenario'
 import { createTreeView } from './tree-view'
 
+const MAX_MESSAGE_UNITS = 120
+
 function describeCsNode(node: number): string {
   if (node === ROOT) return 'everyone (whole tree)'
   return `node ${node} → ${rangeLabel(leavesUnder(node))}`
@@ -77,7 +79,11 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     void refresh()
   })
 
-  const msgInput = el('input', { type: 'text', id: 'cover-msg', maxlength: '120' }) as HTMLInputElement
+  const msgInput = el('input', {
+    type: 'text',
+    id: 'cover-msg',
+    'aria-describedby': 'cover-message-limit',
+  }) as HTMLInputElement
   msgInput.value = message
   msgInput.addEventListener('input', () => {
     message = msgInput.value
@@ -99,7 +105,12 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   const decodersCol = el('div', {})
   const columns = el('div', { class: 'cover-columns' }, [headerCol, decodersCol])
 
-  mount.append(controls, tree.root, coverStatus, columns)
+  const messageLimit = el('p', {
+    class: 'panel-lead',
+    id: 'cover-message-limit',
+    text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. An emoji such as 🍎 uses two units.`,
+  })
+  mount.append(controls, messageLimit, tree.root, coverStatus, columns)
 
   mount.insertAdjacentHTML(
     'beforeend',
@@ -140,7 +151,6 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     lastBroadcast = null
     tree.setFocus(null)
     clear(coverStatus)
-    coverStatus.append(el('p', { text: 'Updating the broadcast…' }))
     clear(headerCol)
     clear(decodersCol)
     scenarioSet({
@@ -153,6 +163,16 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       revoked,
       subsets: method === 'cs' ? cs.map((node) => ({ i: node, j: null })) : sd,
     })
+
+    const messageTooLong = message.length > MAX_MESSAGE_UNITS
+    msgInput.setAttribute('aria-invalid', String(messageTooLong))
+    if (messageTooLong) {
+      coverStatus.append(el('p', {
+        text: `Shorten the message to ${MAX_MESSAGE_UNITS} units or fewer. Nothing was sent.`,
+      }))
+      return
+    }
+    coverStatus.append(el('p', { text: 'Updating the broadcast…' }))
 
     const { bc, sessionKey } = await encryptBroadcast(lab.master, method, revoked, message)
     const reports: DecryptReport[] = await Promise.all(

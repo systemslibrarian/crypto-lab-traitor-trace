@@ -193,6 +193,28 @@ test('editing retires old plaintext before the field loses focus', async ({ page
   await expect(input).toBeFocused()
 })
 
+test('an over-limit message is preserved and no shortened message is sent', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const input = cover.getByLabel('Broadcast message:')
+  await cover.locator('#sub-cell-0').click()
+  await expect(cover.locator('#sub-detail')).toContainText('opened:')
+  const atLimit = 'a'.repeat(118) + '🍎'
+  await input.fill(atLimit + 'b')
+  await expect(input).toHaveValue(atLimit + 'b')
+  await expect(input).toHaveAttribute('aria-invalid', 'true')
+  await expect(cover.getByText('Nothing was sent')).toBeVisible()
+  await expect(cover.locator('#sub-detail')).toHaveCount(0)
+  await expect(input).toBeFocused()
+  const scan = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(scan.violations).toEqual([])
+  await input.fill(atLimit)
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(cover.locator('#sub-detail')).toContainText(`opened: “${atLimit}”`)
+})
+
 test('an empty cover stops at the header scan', async ({ page }) => {
   await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
   const cover = page.locator('#cover-app')

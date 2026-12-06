@@ -53,6 +53,8 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
    A forced wrong-key demonstration is separately labeled and requires a nonempty header.
    The displayed fingerprint identifies the saved setup key ring. The editor preserves the
    submitted UTF-8 text, including an empty message or a leading literal U+FEFF.
+   The single-line editor accepts up to 120 UTF-16 code units. Longer drafts stay in the field
+   and pause the broadcast until shortened.
 3. **The tracing** — build a pirate decoder from any subscribers' key sets. It opens a
    subscribers-only broadcast (crypto: valid ✓ / verdict: BREACH ✗), then the simulation
    reports a subscriber credential under its decoder assumptions. Trace-and-revoke checks
