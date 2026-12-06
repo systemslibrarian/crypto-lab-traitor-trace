@@ -107,7 +107,8 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     <details class="expert"><summary>Where the keys come from (and why receivers are stateless)</summary>
       <p>The center owns one 32-byte master seed. Complete-subtree keys are
       <code>HKDF-SHA-256(seed, "cs-node/i")</code>, one per tree node; subscriber <em>u</em> is handed the
-      5 keys on its leaf-to-root path at setup and never contacted again. Subset-difference keys come
+      5 keys on its leaf-to-root path at setup. The subscriber uses those same setup keys for
+      future broadcasts. Subset-difference keys come
       from a GGM construction: each internal node <em>i</em> has an initial label, walking to a child
       applies <code>HMAC-SHA-256(label, "left"/"right")</code>, and the key of S(i ∖ j) is
       <code>HMAC-SHA-256(label at j, "key")</code>. Subscriber <em>u</em> stores the 10 labels hanging
@@ -180,10 +181,10 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
             : sd.map((s) => describeSdSubset(s.i, s.j)).join('; ') || 'empty (everyone revoked)',
         ),
         resultLine(
-          'Header size',
+          'Key wraps per broadcast',
           'ok',
           naiveCount === 0
-            ? 'everyone is revoked — the header is empty and nobody can decrypt'
+            ? 'everyone is revoked — no subscriber has a usable key wrap for this broadcast'
             : `${comparison} — with ${r} revoked`,
         ),
         resultLine(
@@ -212,7 +213,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       )
       list.append(li)
     })
-    if (bc.header.length === 0) list.append(el('li', { text: 'No entries — everyone is revoked, nobody can decrypt.' }))
+    if (bc.header.length === 0) list.append(el('li', { text: 'No entries. Every subscriber stops at the header scan for this broadcast.' }))
     headerCol.append(list)
 
     const table = el('table', { class: 'stat-table' })

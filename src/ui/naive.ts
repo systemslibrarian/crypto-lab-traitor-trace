@@ -114,7 +114,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     cardB.append(
       stackB,
       resultLine(
-        'Header size',
+        'Per-broadcast key wrapping',
         revoked ? 'warn' : 'neutral',
         `${bc.header.length} entries, ${headerBytes(bc)} wrapped-key bytes — one entry per authorized recipient`,
       ),
