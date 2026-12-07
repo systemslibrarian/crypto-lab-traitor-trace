@@ -215,6 +215,31 @@ test('an over-limit message is preserved and no shortened message is sent', asyn
   await expect(cover.locator('#sub-detail')).toContainText(`opened: “${atLimit}”`)
 })
 
+test('a local broadcast error replaces pending status and the next draft can run', async ({ page }) => {
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const error = cover.getByRole('status').filter({ hasText: 'could not complete the broadcast check' })
+  const input = cover.getByRole('textbox', { name: 'Broadcast message:' })
+  await cover.locator('#sub-cell-0').click()
+  await expect(cover.locator('#sub-detail')).toContainText('AUTHORIZED')
+
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    crypto.subtle.encrypt = async (...args) => {
+      crypto.subtle.encrypt = encrypt
+      throw new DOMException('Classroom encryption failure', 'OperationError')
+    }
+  })
+  await input.fill('garden')
+  await expect(error).toBeVisible()
+  await expect(cover.locator('.header-list')).toHaveCount(0)
+  await expect(cover.locator('#sub-detail')).toHaveCount(0)
+
+  await input.fill('garden 🌱')
+  await cover.locator('#sub-cell-0').click()
+  await expect(cover.locator('#sub-detail')).toContainText('opened: “garden 🌱”')
+})
+
 test('an empty cover stops at the header scan', async ({ page }) => {
   await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
   const cover = page.locator('#cover-app')

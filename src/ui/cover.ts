@@ -174,11 +174,19 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     }
     coverStatus.append(el('p', { text: 'Updating the broadcast…' }))
 
-    const { bc, sessionKey } = await encryptBroadcast(lab.master, method, revoked, message)
-    const reports: DecryptReport[] = await Promise.all(
-      lab.rings.map((ring) => subscriberDecrypt(ring, bc)),
-    )
-    if (token !== runToken) return // a newer click superseded this run
+    const result = await encryptBroadcast(lab.master, method, revoked, message)
+      .then(async (broadcast) => ({
+        ...broadcast,
+        reports: await Promise.all(lab.rings.map((ring) => subscriberDecrypt(ring, broadcast.bc))),
+      }))
+      .catch(() => {
+        if (token === runToken) {
+          coverStatus.textContent = 'The browser could not complete the broadcast check. Change a broadcast setting or edit the message to try again.'
+        }
+        return null
+      })
+    if (!result || token !== runToken) return
+    const { bc, sessionKey, reports } = result
     lastBroadcast = bc
     lastSessionKey = sessionKey
     lastReports = reports
