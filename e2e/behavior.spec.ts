@@ -67,7 +67,7 @@ test('exhibit 2: revoke #7+#12 shows the real header numbers (SD=2, CS=6, naive=
   await page.locator('#sub-cell-6').click()
   const detail = page.locator('#sub-detail')
   await expect(detail).toContainText('LOCKED OUT — revocation holding')
-  await expect(detail).toContainText('authentication tag rejected it')
+  await expect(detail).toContainText('The browser returned no bytes.')
   // authorized subscriber: both-sides key comparison and AUTHORIZED verdict
   await page.locator('#sub-cell-0').click()
   await expect(detail).toContainText('byte-for-byte identical')

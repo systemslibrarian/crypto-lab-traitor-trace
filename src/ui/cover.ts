@@ -324,22 +324,24 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     }
 
     const lines: HTMLElement[] = [el('h3', { text: `Subscriber ${subLabel(selected)} — what actually happened` })]
+    let unexpectedUnwrap = false
     if (rep.entryIndex === null) {
       lines.push(
         resultLine('Header scan', 'neutral', `no usable entry among ${lastBroadcast.header.length}; normal processing stopped before AES-GCM`),
       )
       if (lastBroadcast.header.length > 0) {
-        // Force the attempt anyway: real AES-GCM, wrong key, tag says no.
+        // Independently observe a wrong-key unwrap; the browser can refuse for more than one reason.
         const ownLeafKey = lab.rings[selected].cs.get(leafNode(selected))!
         const forced = await aesGcmOpen(ownLeafKey, lastBroadcast.header[0].wrap)
         if (token !== detailToken) return
+        unexpectedUnwrap = forced !== null
         lines.push(
           resultLine(
             'AES-GCM, forced anyway',
-            'neutral',
-            forced === null
-              ? `tried ${subLabel(selected)}’s own key on header entry 1 just now — authentication tag rejected it`
-              : 'unwrapped (this would be a bug)',
+            unexpectedUnwrap ? 'alarm' : 'neutral',
+            unexpectedUnwrap
+              ? 'the diagnostic unexpectedly returned bytes from the wrap. It stopped at the header.'
+              : `tried ${subLabel(selected)}’s own key on header entry 1. The browser returned no bytes. A wrong key is expected to fail authentication, and a local crypto error can give the same result.`,
           ),
         )
       }
@@ -354,7 +356,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
           'neutral',
           `entry ${rep.entryIndex + 1} of ${lastBroadcast.header.length} — ${desc} — the ONE subset containing this leaf (lit on the tree above)`,
         ),
-        resultLine('AES-GCM key unwrap', rep.unwrapOk ? 'ok' : 'alarm', rep.unwrapOk ? 'tag verified, session key recovered' : 'authentication failed'),
+        resultLine('AES-GCM key unwrap', rep.unwrapOk ? 'ok' : 'alarm', rep.unwrapOk ? 'authenticated opening returned a session key' : 'opening returned no session key'),
       )
       if (rep.sessionKey !== null && lastSessionKey !== null) {
         lines.push(
@@ -366,16 +368,18 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
         )
       }
       lines.push(
-      resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'authentication failed' : 'skipped after key unwrap failed'),
+      resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'opening returned no plaintext' : 'skipped after key unwrap failed'),
       )
     }
     // Compare this subscriber’s observed result with the configured access rule.
-    const accessMatches = rep.opened !== isRevoked
+    const accessMatches = !unexpectedUnwrap && rep.opened !== isRevoked
     lines.push(
       resultLine(
         'Access verdict for this broadcast',
         accessMatches ? 'ok' : 'alarm',
-        isRevoked
+        unexpectedUnwrap
+          ? 'UNEXPECTED UNWRAP — this result does not verify the intended access rule'
+          : isRevoked
           ? accessMatches
             ? 'LOCKED OUT — revocation holding, exactly as intended'
             : 'BREACH — a revoked subscriber decrypted; the system failed'

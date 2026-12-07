@@ -1147,9 +1147,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // verdict rendered separately from it.
   await page.locator('#sub-cell-6').click();
   await expect(page.locator('#sub-detail')).toContainText('LOCKED OUT — revocation holding');
-  await expect(page.locator('#sub-detail')).toContainText('authentication tag rejected it');
+  await expect(page.locator('#sub-detail')).toContainText('The browser returned no bytes.');
   await expect(page.locator('.tree-svg .edge.hot')).toHaveCount(0);
-  await scanAt('a revoked subscriber inspected: no covering subset, tag rejected');
+  await scanAt('a revoked subscriber inspected: no covering subset, wrong-key opening returned no bytes');
 
   // An authorized one: this is the only state that lights the membership chain
   // on the tree, which is what `auditGraphics` measures `.edge.hot` in.

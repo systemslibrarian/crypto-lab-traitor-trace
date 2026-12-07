@@ -240,6 +240,41 @@ test('a local broadcast error replaces pending status and the next draft can run
   await expect(cover.locator('#sub-detail')).toContainText('opened: “garden 🌱”')
 })
 
+test('a failed extra unwrap reports only what the browser returned', async ({ page }) => {
+  await page.goto('./#m=sd&r=7,12')
+  const cover = page.locator('#cover-app')
+  await expect(cover.locator('#stat-sd')).toHaveText('2')
+  await cover.locator('#sub-cell-6').click()
+  const detail = cover.locator('#sub-detail')
+  await expect(detail).toContainText('normal processing stopped before AES-GCM')
+  await expect(detail).toContainText('The browser returned no bytes.')
+  await expect(detail).toContainText('a local crypto error can give the same result')
+  await expect(detail).toContainText('LOCKED OUT')
+  await cover.locator('#sub-cell-0').click()
+  await expect(detail).toContainText('AUTHORIZED')
+  await expect(detail).not.toContainText('The browser returned no bytes.')
+})
+
+test('an unexpected extra unwrap suppresses the access pass', async ({ page }) => {
+  await page.goto('./#m=sd&r=7,12')
+  const cover = page.locator('#cover-app')
+  await expect(cover.locator('#stat-sd')).toHaveText('2')
+  // A fixture for the diagnostic display only. No ciphertext is altered.
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle)
+    crypto.subtle.decrypt = async () => {
+      crypto.subtle.decrypt = decrypt
+      return new Uint8Array([1, 2, 3]).buffer
+    }
+  })
+  await cover.locator('#sub-cell-6').click()
+  const detail = cover.locator('#sub-detail')
+  await expect(detail).toContainText('UNEXPECTED UNWRAP')
+  await expect(detail).toContainText('It stopped at the header.')
+  await expect(detail).not.toContainText('LOCKED OUT')
+  await expect(detail).not.toContainText('opened: “')
+})
+
 test('an empty cover stops at the header scan', async ({ page }) => {
   await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
   const cover = page.locator('#cover-app')
