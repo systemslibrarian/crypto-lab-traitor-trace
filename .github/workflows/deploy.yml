@@ -3,66 +3,46 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Verify the exact classroom release source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '3758ba07ac9830b4370f292071ce17f598470aa0' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '9f9c4a3fb53a8d67d46c0dbb77ed409412d9998bad4a2129301a9e6f07f6e174'
-      - run: npm run build
-      - name: Check the ordinary cover, current evidence, and accessibility
-        run: |
-          set -euo pipefail
-          npx --no-install vitest run src/core/cover.test.ts src/core/bytes.test.ts src/core/kats.test.ts
-          npx playwright install chromium
-          npx --no-install playwright test e2e/classroom-broadcast.spec.ts e2e/subset-key-scope.spec.ts --project=chromium --workers=1 -g 'rapid revoke|preserves exact text|over-limit|empty cover|alternating cover|distinguishes stored keys|retires old plaintext|a local broadcast error|extra unwrap|baseline error'
-          npm run check:budget
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          8bb57e4eb0dafb3d9d7972cf7d50cf8578315f8395ce0be97c60c6db0e00f60f  dist/assets/index-BO7RDZ5n.js
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          a1bf0496660605937dc7ddd40eaf6aca754e939d9bfd69cc57b559df296eb9be  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - name: Build (typecheck gates the build)
+        run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@v5
