@@ -21,7 +21,7 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
 
   const toggle = el('button', { class: 'primary', type: 'button', id: 'naive-revoke' })
   const controls = el('div', { class: 'controls-row' }, [toggle])
-  const summary = el('div', { 'aria-live': 'polite' })
+  const summary = el('div', { role: 'status', 'aria-live': 'polite' })
 
   mount.append(controls, grid, summary)
 
@@ -38,6 +38,16 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
     grid.replaceChildren()
     summary.textContent = 'Updating the comparison…'
 
+    try {
+      await computeComparison(revoked, current)
+    } catch {
+      if (current === revision) {
+        summary.textContent = 'The browser could not complete this comparison. Change the revocation setting to try again.'
+      }
+    }
+  }
+
+  async function computeComparison(revoked: boolean, current: number): Promise<void> {
     // --- Design A: one shared group key -------------------------------
     const cardA = el('div', { class: 'naive-card' })
     cardA.append(

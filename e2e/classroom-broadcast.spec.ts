@@ -1,6 +1,52 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test('a local baseline error replaces pending status and allows the next comparison', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('.')
+  const baseline = page.locator('#naive-app')
+  const toggle = baseline.locator('#naive-revoke')
+  const status = baseline.locator('[aria-live]')
+  await expect(status).toContainText('16 header entries')
+  await expect(page.locator('#cover-app .header-list')).toBeVisible()
+  await page.evaluate(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    crypto.subtle.encrypt = async () => {
+      crypto.subtle.encrypt = encrypt
+      throw new DOMException('Classroom encryption failure', 'OperationError')
+    }
+  })
+  await toggle.press('Enter')
+  await expect(status).toContainText('could not complete this comparison')
+  await expect(status).toHaveAttribute('role', 'status')
+  await expect(status).not.toContainText('Updating the comparison')
+  await expect(baseline.locator('.entry-stack')).toHaveCount(0)
+  await expect(toggle).toBeFocused()
+  const { violations } = await new AxeBuilder({ page }).include('#naive-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+  await toggle.press('Enter')
+  await expect(status).toContainText('16 header entries')
+  expect(errors).toEqual([])
+})
+
+test('an initial baseline error leaves the independent cover lesson usable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
+    crypto.subtle.encrypt = async () => {
+      crypto.subtle.encrypt = encrypt
+      throw new DOMException('Classroom encryption failure', 'OperationError')
+    }
+  })
+  await page.goto('.')
+  await expect(page.locator('#naive-app [aria-live]')).toContainText('could not complete this comparison')
+  const cover = page.locator('#cover-app')
+  await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).click()
+  await expect(cover.locator('#stat-cs')).toHaveText('6')
+  await expect(cover.locator('#stat-sd')).toHaveText('2')
+})
+
 test('a copied classroom settings link restores the cover without carrying message text', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
