@@ -429,3 +429,32 @@ test('an alternating cover reports when wrapping has no savings', async ({ page 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })
+
+test('a decoded message mismatch does not earn an access pass', async ({ page }) => {
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const detail = cover.locator('#sub-detail')
+  const input = cover.getByLabel('Broadcast message:')
+  await cover.locator('#sub-cell-0').click()
+  const original = 'Ordinary classroom message'
+  await input.fill(original)
+  await expect(detail).toContainText('AUTHORIZED')
+  await expect(detail).toContainText(`opened: “${original}”`)
+
+  // Substitute decoded presentation text only; the WebCrypto operations are intact.
+  await page.evaluate(() => {
+    const decode = TextDecoder.prototype.decode
+    TextDecoder.prototype.decode = function (...args) {
+      const text = decode.apply(this, args)
+      return text === 'Second classroom message' ? 'Different displayed message' : text
+    }
+  })
+  await input.fill('Second classroom message')
+  await expect(detail).toContainText('Different displayed message')
+  await expect(detail).toContainText('MESSAGE MISMATCH')
+  await expect(detail).not.toContainText('AUTHORIZED —')
+  await expect(cover.locator('#sub-cell-0')).toHaveAccessibleName('Subscriber 1: opened a message that differs from the sent text')
+  const scan = await new AxeBuilder({ page }).include('#sub-detail')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+})

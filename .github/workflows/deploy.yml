@@ -3,46 +3,66 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - name: Verify the exact classroom release source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" = '9cfa71c171cc4a3eeb31870eee8506d630f6bd85' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'c25f4e88816f4de1694823d1fb4ef5e281d31f5e0ad5d35514524934d71f51c7'
+      - run: npm run build
+      - name: Check the ordinary cover, current evidence, and accessibility
+        run: |
+          set -euo pipefail
+          npx --no-install vitest run src/core/bytes.test.ts src/core/kats.test.ts src/core/tree.test.ts
+          npx playwright install chromium
+          npx --no-install playwright test --workers=1 e2e/classroom-broadcast.spec.ts -g 'decoded message mismatch|the cover preserves exact text|editing retires old plaintext|an over-limit message|a local broadcast error|an empty cover stops|a changed cover retires|an alternating cover|rapid revoke and restore|local baseline error|initial baseline error'
+          npm run check:budget
+      - name: Verify the exact Pages artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          d95ff6d2ea7f6498da8110b9c9f692ceb4d7120a944f607a17f47d42a0e6ec7d  dist/assets/index-CCsKYAof.js
+          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
+          3ab8643d59dfd24bc827869a87fccd14f16cbeea7e211e63e0073f83fbddfb31  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
 
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

@@ -275,16 +275,20 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     const grid = el('div', { class: 'subscriber-grid' })
     reports.forEach((rep) => {
       const isRevoked = revoked.has(rep.u)
+      const messageMatches = rep.opened && rep.plaintext === message
       const btn = el('button', { type: 'button', class: 'sub-cell', id: `sub-cell-${rep.u}` })
-      btn.classList.toggle('is-ok', rep.opened)
-      btn.classList.toggle('is-locked', !rep.opened)
+      btn.classList.toggle('is-ok', messageMatches)
+      btn.classList.toggle('is-locked', !messageMatches)
       btn.append(
-        el('span', { class: 'sub-ico', 'aria-hidden': 'true', text: rep.opened ? '✓' : '🔒' }),
+        el('span', { class: 'sub-ico', 'aria-hidden': 'true', text: messageMatches ? '✓' : rep.opened ? '!' : '🔒' }),
         el('span', { text: subLabel(rep.u) }),
       )
+      const observed = rep.opened
+        ? messageMatches ? 'decrypted the broadcast' : 'opened a message that differs from the sent text'
+        : isRevoked ? 'revoked, locked out' : 'could not decrypt'
       btn.setAttribute(
         'aria-label',
-        `Subscriber ${rep.u + 1}: ${rep.opened ? 'decrypted the broadcast' : isRevoked ? 'revoked, locked out' : 'could not decrypt'}`,
+        `Subscriber ${rep.u + 1}: ${observed}`,
       )
       btn.addEventListener('click', () => {
         selected = rep.u
@@ -371,8 +375,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'opening returned no plaintext' : 'skipped after key unwrap failed'),
       )
     }
-    // Compare this subscriber’s observed result with the configured access rule.
-    const accessMatches = !unexpectedUnwrap && rep.opened !== isRevoked
+    // A successful opening and exact readback are separate observations.
+    const messageMatches = rep.opened && rep.plaintext === message
+    const accessMatches = !unexpectedUnwrap && (isRevoked ? !rep.opened : messageMatches)
     lines.push(
       resultLine(
         'Access verdict for this broadcast',
@@ -385,7 +390,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
             : 'BREACH — a revoked subscriber decrypted; the system failed'
           : accessMatches
             ? 'AUTHORIZED — decryption succeeded for this authorized subscriber'
-            : 'OUTAGE — an authorized subscriber was wrongly locked out',
+            : rep.opened
+              ? 'MESSAGE MISMATCH — the opened text differs from the sent message'
+              : 'OUTAGE — an authorized subscriber was wrongly locked out',
       ),
       resultLine('Setup fingerprint', 'neutral', `${lab.fingerprints[selected]} — saved when this subscriber’s key ring was created`),
     )
