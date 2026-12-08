@@ -14,6 +14,7 @@
  */
 
 const state = new URLSearchParams(location.hash.replace(/^#/, ''))
+const scenarioChanges = new EventTarget()
 
 export function scenarioGet(key: string): string | null {
   return state.get(key)
@@ -33,12 +34,14 @@ export function scenarioSubscribers(key: string): number[] {
 
 /** Merge keys into the hash (null deletes). Uses replaceState: no history spam. */
 export function scenarioSet(entries: Record<string, string | null>): void {
+  const previous = state.toString()
   for (const [k, v] of Object.entries(entries)) {
     if (v === null || v === '') state.delete(k)
     else state.set(k, v)
   }
   const hash = state.toString()
   history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search)
+  if (hash !== previous) scenarioChanges.dispatchEvent(new Event('change'))
 }
 
 const singleSubscriber = /^(?:[1-9]|1[0-6])$/
@@ -82,6 +85,9 @@ export function createCopyLinkControl(): HTMLElement {
   const manual = document.createElement('a')
   manual.hidden = true
   manual.textContent = 'Scenario settings link'
+  scenarioChanges.addEventListener('change', () => {
+    if (!manual.hidden) manual.href = shareableScenarioUrl()
+  })
   let attempt = 0
   btn.addEventListener('click', async () => {
     const current = ++attempt
