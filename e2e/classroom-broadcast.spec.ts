@@ -466,3 +466,28 @@ test('a decoded message mismatch does not earn an access pass', async ({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(scan.violations).toEqual([])
 })
+
+test('subset difference merges leaves of the reduced tree', async ({ page }) => {
+  await page.goto('.#r=1,2,5')
+  const cover = page.locator('#cover-app')
+  await expect(cover.locator('#stat-sd')).toHaveText('3')
+  await expect(cover.locator('#stat-cs')).toHaveText('4')
+  await expect(cover.locator('#stat-naive')).toHaveText('13')
+
+  const entries = cover.locator('.header-list li')
+  await expect(entries).toHaveCount(3)
+  await expect(entries.nth(0)).toContainText('S(4 ∖ 8)')
+  await expect(entries.nth(1)).toContainText('S(5 ∖ 20)')
+  await expect(entries.nth(2)).toContainText('S(1 ∖ 2)')
+
+  const explanation = cover.locator('details').filter({
+    hasText: 'Why the SD cover needs at most 2r−1 wraps',
+  })
+  await cover.getByText('Why the SD cover needs at most 2r−1 wraps', { exact: true }).press('Enter')
+  await expect(explanation).toHaveAttribute('open', '')
+  await expect(explanation).toContainText('The common ancestor replaces both leaves')
+  await expect(explanation).toContainText('leaves of the reduced tree can be internal nodes of the original tree')
+  const { violations } = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})

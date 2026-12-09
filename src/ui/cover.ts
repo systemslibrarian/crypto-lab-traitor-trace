@@ -128,9 +128,14 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       wrapping keys the <em>header</em> uses while the setup labels and keys stay in place.</p>
     </details>
     <details class="expert"><summary>Why the SD cover needs at most 2r−1 wraps</summary>
-      <p>The cover algorithm repeatedly merges the two revoked leaves whose meeting point is deepest,
-      emitting at most two subsets per merge, then one more for the root. With r revoked leaves there
-      are r−1 merges plus the final step: at most 2(r−1)+1 = 2r−1 subsets — independent of N. The
+      <p>Start with the tree paths from the revoked subscribers to the root. At each merge, take two
+      leaves of this reduced tree whose common ancestor is deepest. Add up to two subsets for the
+      side branches between those leaves and their common ancestor. The common ancestor replaces both leaves,
+      so later leaves of the reduced tree can be internal nodes of the original tree.</p>
+      <p>For example, revoking #1, #2, and #5 first replaces #1 and #2 with node 8. The next merge uses
+      node 8 and the leaf for #5. After the last merge, add one subset above the remaining node if it
+      is below the root. For r ≥ 1, r−1 merges and that final step give at most 2(r−1)+1 = 2r−1 subsets,
+      independent of N. See <a href="https://www.wisdom.weizmann.ac.il/~naor/PAPERS/2nl.pdf#page=11">Naor–Naor–Lotspiech §3.2, Finding the Cover and Lemma 3</a>. The
       complete-subtree method pays up to r·log₂(N/r) for 0 &lt; r &lt; N. With zero revoked,
       both cover methods use one full-set entry. With all N revoked, both headers are empty.
       The naive baseline wraps once per authorized receiver, for N−r entries.</p>

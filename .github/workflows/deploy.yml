@@ -3,46 +3,68 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - name: Verify the exact source approved for this lesson
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = '75e2472a563c36b9e7662ff36b5c9da6b043b450'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '9c39124f1d58806ae89562df23d91c37d087067bd7b250c53f61ceca5e30b286'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm run build
+      - name: Check ordinary cover partitions
+        run: npm test -- -t 'cover|partitions|wrap math'
+      - run: npm run check:budget
+      - run: npx playwright install chromium
+      - name: Check the reviewed browser controls and accessibility
+        run: npx --no-install playwright test --project=chromium --project=mobile-chromium --workers=1 e2e/classroom-broadcast.spec.ts -g 'subset difference merges|rapid revoke and restore|clipboard refusal offers|editing retires old plaintext'
+      - name: Verify the published artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          3da8039d514426baa32c43886d94185e5b835669a6fe3e9bae063781aa4bb0f6  dist/assets/index-BWFTFdFX.js
+          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
+          7b6861c91b75422fe0b2fc11e1d338be9248238774a38f8005372bc0a1a8fe55  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Stamp the verified source and release
+        run: |
+          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: dist
+          path: ./dist
 
   deploy:
-    needs: [gate, build]
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

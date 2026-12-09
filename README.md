@@ -45,7 +45,9 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
 2. **The subset cover** — the headline mechanism. Click subscribers to revoke; the CS and SD
    cover *subtrees light up as regions on the tree* (SD exclusions painted back out), and the
    wrap count depends on the selected pattern. Revoking #7 and #12 uses 2 SD wraps or 6 CS
-   wraps, compared with 14 per-recipient wraps. All sixteen
+  wraps, compared with 14 per-recipient wraps. In SD, a merge replaces two leaves of the reduced
+  tree with their common ancestor, so later merges can use internal nodes of the original tree.
+  Revoking #1, #2, and #5 demonstrates this and gives 3 SD wraps or 4 CS wraps. All sixteen
    decoders are tested against the real ciphertext. Selecting a subscriber highlights its
    membership chain up to its one covering subset and compares both sides byte-for-byte:
    the session key it derived vs. the one the center generated. Each detail view renders the
