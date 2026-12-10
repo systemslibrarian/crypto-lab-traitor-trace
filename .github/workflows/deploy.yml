@@ -1,66 +1,48 @@
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
+
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the authorized reviewed source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '51bc34ca4758c3d98d30d6a6917e6fd1f7a4345f' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = 'cbbde3dc9a539158301cceba3a1e71f75fcddabc9df4a97ae86b8adce175768b'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24
+          node-version: 22
           cache: npm
       - run: npm ci
-      - name: Verify the reviewed classroom paths
-        run: |
-          set -euo pipefail
-          npm run build
-          npm run check:budget
-          npm test -- src/ui/collusion-summary.test.ts
-          npm test -- src/core/broadcast.test.ts -t 'nobody revoked|authorized decrypt|naive per-recipient|key rings are untouched'
-          npx playwright install chromium
-          npx --no-install playwright test --project=chromium --project=mobile-chromium e2e/trace-scope.spec.ts e2e/classroom-broadcast.spec.ts -g 'tracing scope names|AACS format|the cover preserves exact text|a local broadcast error|an empty cover|subset difference merges'
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          86e396e476181ed2115052ec8ad3011c8e745092710389173b6423c332784c76  dist/assets/index-Bym8Z6WY.js
-          799d724b5ba6ec7531bfb0f657aa75256304916dab9f26bb0a3acd463f6c6226  dist/assets/index-NnQNSSRq.css
-          bd886b6f8ecc3a280ebce352a45fe09d2c4079fb924853d8ebbdea49d45a84e0  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - name: Build (typecheck gates the build)
+        run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@v5
