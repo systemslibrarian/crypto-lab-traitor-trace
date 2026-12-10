@@ -106,9 +106,9 @@ The copied link includes only supported settings, omitting incoming query parame
   legitimately decrypted; AACS's history is the case study.
 - **Revocation is forward-only** — new headers exclude the compromised keys; old ciphertexts
   already published stay decryptable by them.
-- **Naive tracing can frame the innocent** — an evasive coalition box turns the boundary
-  search into a coin-flip walk; only the assumptions-stated NNL procedure (repeated queries,
-  probability estimates, subset partitioning) restores guarantees.
+- **Naive tracing can name a credential outside the configured set.** Matching results for a
+  strategy outside the model provide evidence only about the sampled runs. The NNL procedure
+  has its own assumptions, and identifying a person requires separate evidence.
 - **A wrong cover is a catastrophe** — a subset that accidentally contains a revoked leaf
   re-admits it. The test suite checks the partition property exhaustively for every single
   and pairwise revocation and random larger sets.

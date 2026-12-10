@@ -12,6 +12,7 @@ import { N } from '../core/tree'
 import { el, resultLine, subLabel, verdictCard, clear } from './dom'
 import type { Lab } from './lab'
 import { scenarioGet, scenarioSet } from './scenario'
+import { summarizeTraceCandidates } from './collusion-summary'
 
 export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<void> {
   let busy = false
@@ -155,6 +156,7 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
     if (busy) return
     const a = Number(selA.value)
     const b = Number(selB.value)
+    const runStrategy = strategy
     if (a === b) {
       clear(summaryBox)
       summaryBox.append(verdictCard('warn', [resultLine('Setup', 'warn', 'pick two different subscribers — one traitor is Exhibit 3’s case')]))
@@ -168,7 +170,7 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
       scenarioSet({
         ca: String(a + 1),
         cb: String(b + 1),
-        st: strategy,
+        st: runStrategy,
         seed: String(seedBase),
       })
       const decoder = { rings: [lab.rings[a], lab.rings[b]] }
@@ -178,22 +180,20 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
       const results = await Promise.all(
         Array.from({ length: RUNS }, (_, run) => {
           const coin = makeXorshift((seedBase ^ Math.imul(run + 1, 0x9e3779b9)) >>> 0)
-          return traceTraitor(lab.master, decoder, strategy, coin)
+          return traceTraitor(lab.master, decoder, runStrategy, coin)
         }),
       )
       for (const result of results) {
         if (result.accused !== null) counts[result.accused]++
       }
       clear(histBox)
-      histBox.append(el('h3', { text: `Who got accused (${RUNS} independent traces, traitors ${subLabel(a)} and ${subLabel(b)}, ${strategy} box)` }))
+      histBox.append(el('h3', { text: `Candidate credentials (${RUNS} traces, configured keys ${subLabel(a)} and ${subLabel(b)}, ${runStrategy} decoder)` }))
       const maxCount = Math.max(...counts, 1)
-      let innocentHits = 0
       counts.forEach((count, u) => {
         if (count === 0) return
-        const isTraitor = u === a || u === b
-        if (!isTraitor) innocentHits += count
-        const row = el('div', { class: `hist-row${isTraitor ? '' : ' innocent'}` }, [
-          el('span', { class: 'hist-label', text: `${subLabel(u)} ${isTraitor ? '(traitor)' : '(INNOCENT ⚠)'}` }),
+        const configured = u === a || u === b
+        const row = el('div', { class: `hist-row${configured ? '' : ' innocent'}` }, [
+          el('span', { class: 'hist-label', text: `${subLabel(u)} ${configured ? '(configured key)' : '(key absent)'}` }),
           el('span', { class: 'hist-bar', style: `width:${(count / maxCount) * 14}rem`, 'aria-hidden': 'true' }),
           el('span', { class: 'hist-count', text: `${count}×` }),
         ])
@@ -205,23 +205,14 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
         'neutral',
         `seed ${seedBase} — “Copy scenario link” reproduces this exact histogram`,
       )
-      if (innocentHits > 0) {
-        summaryBox.append(
-          verdictCard('alarm', [
-            resultLine('Tracer output', 'neutral', `accusations landed on ${counts.filter((c) => c > 0).length} different subscribers across ${RUNS} runs`),
-            resultLine('Security verdict', 'alarm', `FALSE ACCUSATION — ${innocentHits} of ${RUNS} runs blamed a subscriber whose keys are NOT in the box. Past its collusion guarantee, this tracer doesn't just miss traitors; it can frame the innocent.`),
-            seedLine,
-          ]),
-        )
-      } else {
-        summaryBox.append(
-          verdictCard('ok', [
-            resultLine('Tracer output', 'neutral', `every accusation named ${counts[b] > 0 && counts[a] > 0 ? 'a coalition member' : subLabel(counts[a] > 0 ? a : b)}`),
-            resultLine('Security verdict', 'ok', 'within the guarantee: a box that always decrypts when it can — even with pooled keys — always surrenders a real traitor'),
-            seedLine,
-          ]),
-        )
-      }
+      const summary = summarizeTraceCandidates(counts, [a, b], RUNS, runStrategy === 'greedy')
+      summaryBox.append(
+        verdictCard(summary.tone, [
+          resultLine('Tracer output', 'neutral', summary.tally),
+          resultLine('Classroom verdict', summary.tone, summary.verdict),
+          seedLine,
+        ]),
+      )
     } finally {
       busy = false
       runBtn.disabled = false
@@ -233,6 +224,7 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
     el('div', { class: 'controls-row' }, [poolBtn]),
     poolBox,
     el('h3', { text: 'Then: where tracing ends' }),
+    el('p', { id: 'collusion-credential-scope', text: 'The histogram counts candidate credentials. It cannot establish who copied or used the keys. A matching batch under a strategy outside the model does not extend the guarantee.' }),
     el('div', { class: 'controls-row' }, [
       el('label', { for: 'collusion-a', text: 'Traitor 1:' }),
       selA,
@@ -260,12 +252,12 @@ export async function initCollusionPanel(lab: Lab, mount: HTMLElement): Promise<
       probe whose boundary falls strictly between them, one entry recovers a key that opens the payload
       while the other entry authenticates but yields a dud — an asymmetry no honest broadcast produces.
       The box therefore KNOWS it is being probed while still being able to decrypt, and if it answers
-      such probes randomly, the search's monotonicity assumption collapses: it can converge anywhere
-      between the two traitors, including on an innocent subscriber. That is what the histogram above
-      shows, and why a real system must not treat this tracer's output as proof.</p>
+      such probes randomly, the search's monotonicity assumption collapses. The candidate can fall
+      outside the set of credentials configured in the decoder. The histogram compares candidates
+      with that known set in the classroom fixture.</p>
       <p><strong>What NNL actually do about it.</strong> The full Naor–Naor–Lotspiech subset-tracing
       procedure repeats queries to estimate the box's decryption <em>probability</em> on each hybrid and
-      partitions suspicion by subsets rather than a single boundary. Under its model — a resettable,
+      partitions suspicion by subsets rather than a single boundary. Under its model — a
       decoder that can be reset and starts above a usefulness threshold — it identifies an implicated
       credential or finds a recipient partition that drops decoder success below that threshold.
       The result holds for coalitions of any size under the stated model. Tracing against stateful or
