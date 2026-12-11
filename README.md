@@ -65,10 +65,11 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
    with their pooled keys. An earlier broadcast stays readable with the keys that could open it.
    A "look through the box's eyes" view shows one probe from the decoder's side
    (one of its entries opens the payload, the other authenticates but yields a dud — an
-   difference from ordinary broadcasts in the model); then the
-   evasive coalition box answers detected probes by coin flip and drags 25 tracing runs across
-   the roster, framing innocents. The bound is stated precisely in-page, along with what the
-   full NNL procedure does about it.
+   difference from ordinary broadcasts in the model). The
+   25-run classroom comparison counts candidate credentials. Under the out-of-model decoder
+   strategy, a candidate can fall outside the credentials configured in the fixture. The histogram
+   cannot establish who copied or used a key. The page explains the limits of the classroom
+   tracer and the conditions of the full NNL procedure.
 
 Plus context panels: the licensed-database framing (per-institution keys, lapsed
 subscriptions, leaked proxy credentials — same math), and AACS on Blu-ray (subset difference
