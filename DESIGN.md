@@ -10,7 +10,7 @@ repo, and the invariants the architecture embodies.
 | --- | --- |
 | Binary tree of stateless receivers (heap-numbered, N=16) | `src/core/tree.ts` |
 | Complete Subtree method (§3.1): per-node keys, Steiner-tree cover | `src/core/cs.ts` (`csNodeKey`, `csUserKeys`, `csCover`) |
-| Subset Difference method (§3.2): S(i∖j) subsets, ≤ 2r−1 cover | `src/core/sd.ts` (`sdCover`) |
+| Subset Difference method (§3.2 and Lemma 3): at most 2r−1 subsets for r ≥ 1. The browser uses one full-set entry when r = 0 and an empty cover when every receiver is revoked. | `src/core/sd.ts` (`sdCover`) |
 | GGM label derivation (left/right/key PRF walks) | `src/core/sd.ts` (`sdLabelWalk`, `sdSubsetKey`, `sdUserKeys`, `sdUserDeriveKey`) |
 | Header of wrapped session keys + payload under one session key | `src/core/broadcast.ts` (`encryptBroadcast`, `subscriberDecrypt`) |
 | Naive baselines the schemes beat | `src/core/broadcast.ts` (`encryptNaivePerRecipient`), Exhibit 1 UI |
@@ -32,14 +32,15 @@ page is computed by the modules above at interaction time.
    (`keys.test.ts`).
 3. **Fail-closed crypto**: `aesGcmOpen` returns `null` on any failure; there is no code
    path that treats an unauthenticated plaintext as valid.
-4. **Stateless receivers**: key rings are computed once at setup; revocation only changes
-   the header (asserted by re-deriving rings after a revocation in `broadcast.test.ts`).
+4. **Stateless receivers**: key rings are computed once at setup. Revocation changes
+   which subset keys wrap the next session key in the header. Every broadcast encrypts
+   its payload with a fresh session key. The key-ring test re-derives the setup rings
+   after a revocation to check that receivers can keep their existing rings.
 5. **Verdict separation**: the UI renders the cryptographic result and the security verdict
    as independent indicators; color tracks system integrity, not the raw return value.
-6. **The exhibited flaw is real and contained**: the evasive-coalition failure is produced
-   by genuine crypto (GCM disagreement detection) under an explicitly labeled adversarial
-   strategy, and `trace.test.ts` pins it (adversarial coins → innocent accused). It is never
-   the default path.
+6. **Tracing scope**: an out-of-model strategy can produce a candidate credential
+   outside the configured set. The result describes credentials in the simulation.
+   Attribution to a person requires separate evidence about who copied or used a key.
 
 If an invariant ever conflicts with a feature, the invariant wins.
 
