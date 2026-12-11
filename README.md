@@ -50,7 +50,8 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
   Revoking #1, #2, and #5 demonstrates this and gives 3 SD wraps or 4 CS wraps. All sixteen
    decoders are tested against the real ciphertext. Selecting a subscriber highlights its
    membership chain up to its one covering subset and compares both sides byte-for-byte:
-   the session key it derived vs. the one the center generated. Each detail view renders the
+   the session key it unwrapped vs. the one the center generated. The subscriber uses a stored
+   or derived subset key to unwrap that session key. Each detail view renders the
    **header scan, any tag result, and this broadcast’s access verdict as separate indicators**.
    A forced wrong-key demonstration is separately labeled and requires a nonempty header.
    The displayed fingerprint identifies the saved setup key ring. The editor preserves the
