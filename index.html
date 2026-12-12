@@ -280,16 +280,19 @@
         <p>
           AACS, the content-protection system on Blu-ray discs, uses the subset-difference family.
           Player devices hold keys from a large tree and process Media Key Block records. AACS uses
-          AES-G3 for key derivation and defines its own record formats. This browser exercise uses
-          HMAC-SHA-256, AES-GCM and an in-memory header.
+          AES-G3 for key derivation and signs the Media Key Block. This browser exercise uses
+          HMAC-SHA-256 and AES-GCM. Its in-memory header has no publisher signature or
+          whole-header authentication.
           <a href="https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf">AACS Common Cryptographic Elements, §§3.2.2–3.2.5</a>.
-          When keys were extracted from software players (most famously the processing key that
-          spread across the internet in 2007), the licensing authority did what Exhibit 2 does:
-          newly pressed discs carried covers excluding the compromised keys. Revocation worked as
-          designed — for discs pressed afterward. It could not undo discs already on shelves, and
-          keys kept being extracted from new player versions. The primitive held; the endpoints
-          kept leaking. That is the honest lesson of this whole page: subset cover makes revocation
-          cheap and tracing possible — it does not make decoders leak-proof.
+        </p>
+        <p>
+          After the 2007 software-player key leaks, AACS LA announced key expiration for
+          affected implementations and advised users to install updates before expiration
+          information was distributed on new discs. Those new records could exclude the affected
+          credentials. Previously pressed discs retained their original data, and further
+          leaks exposed other keys.
+          <a href="https://aacsla.com/aacs-la-announces-security-updates-updated-urls/">AACS LA security update</a>
+          and <a href="https://blog.citp.princeton.edu/2007/05/18/aacs-updated-broken-again/">Princeton CITP’s May 2007 account</a>.
         </p>
       </section>
 

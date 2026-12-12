@@ -117,9 +117,10 @@ The copied link includes only supported settings, omitting incoming query parame
 
 ## Real-World Usage
 
-AACS (Blu-ray) uses the subset-difference family. Its Media Key Block uses AES-G3 and
-specified record formats, while this classroom exercise uses HMAC-SHA-256, AES-GCM and
-an in-memory header. See [AACS Common Cryptographic Elements, §§3.2.2–3.2.5](https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf).
+AACS (Blu-ray) uses the subset-difference family, derives keys with AES-G3, and signs the
+Media Key Block. This classroom exercise uses HMAC-SHA-256 and AES-GCM. Its in-memory header
+has no publisher signature or whole-header authentication.
+See [AACS Common Cryptographic Elements, §§3.2.2–3.2.5](https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf).
 The same pattern —
 stateless receivers, tree-derived keys, cover-based revocation — appears in pay-TV
 conditional access and licensed-content distribution generally.
