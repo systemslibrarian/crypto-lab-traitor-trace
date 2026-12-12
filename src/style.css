@@ -589,6 +589,9 @@ fieldset legend {
   align-items: center;
   gap: 0;
 }
+#app .sub-cell[aria-current='true'] span:last-child {
+  text-decoration: underline;
+}
 #app .sub-cell .sub-ico {
   font-size: 0.95rem;
 }

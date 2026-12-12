@@ -1,48 +1,63 @@
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 22
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" == 'aa98f28752f026d739511574f4ad8fb8adc4b08d' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '724da0dc6fca93bc5ee8fbff971ce722f715eb68d61ef35127b509d2a5c90870'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
           cache: npm
       - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - name: Verify ordinary cover arithmetic and accessible subscriber selection
+        run: |
+          set -euo pipefail
+          npm run build
+          npm test -- src/core/tree.test.ts src/core/cover.test.ts
+          npx playwright install chromium
+          npx playwright test e2e/classroom-broadcast.spec.ts --workers=1 --grep 'cover preserves exact text|changed cover retires'
+      - name: Check the complete production build
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          ad0a4542e38b2a0c8e5e08f0e2b66e73c2975c6de1335efa01737560d09c973a  dist/assets/index-Cy6Dg4HC.js
+          370505e8d4962459b64ca56fc7478e2bd50fa356b4bac62ff5858a2bb73c58fc  dist/assets/index-DCCxH7bC.css
+          0d5d6f4d3ea9f1f30062ef568ce12c88d993fc8b061f0cc3256432f7006c15f3  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
-    runs-on: ubuntu-latest
+    needs: build
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

@@ -277,11 +277,16 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
         text: 'Each cell shows the result of one subscriber’s header scan and any authenticated openings. Pick a subscriber for the step-by-step verdict.',
       }),
     )
-    const grid = el('div', { class: 'subscriber-grid' })
+    const grid = el('div', { class: 'subscriber-grid', role: 'group', 'aria-label': 'Subscriber broadcast results' })
     reports.forEach((rep) => {
       const isRevoked = revoked.has(rep.u)
       const messageMatches = rep.opened && rep.plaintext === message
-      const btn = el('button', { type: 'button', class: 'sub-cell', id: `sub-cell-${rep.u}` })
+      const btn = el('button', {
+        type: 'button',
+        class: 'sub-cell',
+        id: `sub-cell-${rep.u}`,
+        'aria-controls': detailBox.id,
+      })
       btn.classList.toggle('is-ok', messageMatches)
       btn.classList.toggle('is-locked', !messageMatches)
       btn.append(
@@ -311,6 +316,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   async function renderDetail(): Promise<void> {
     const token = ++detailToken
     clear(detailBox)
+    decodersCol.querySelectorAll('.sub-cell').forEach((button, index) => {
+      button.setAttribute('aria-current', String(index === selected))
+    })
     scenarioSet({ s: selected === null ? null : String(selected + 1) })
     if (selected === null || lastBroadcast === null) {
       tree.setFocus(null)
