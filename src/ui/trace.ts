@@ -14,7 +14,7 @@ import {
 import { N } from '../core/tree'
 import { el, pause, resultLine, subLabel, verdictCard, clear } from './dom'
 import type { Lab } from './lab'
-import { scenarioSet, scenarioSubscribers } from './scenario'
+import { EMPTY_DECODER_SETTING, scenarioGet, scenarioSet, scenarioSubscribers } from './scenario'
 
 export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void> {
   let decoder: PirateDecoder | null = null
@@ -24,7 +24,8 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
 
   // --- traitor pickers --------------------------------------------------
   const urlTraitors = scenarioSubscribers('t')
-  const initialTraitors = urlTraitors.length > 0 ? new Set(urlTraitors) : new Set([11])
+  const hasDecoderSetting = urlTraitors.length > 0 || scenarioGet('t') === EMPTY_DECODER_SETTING
+  const initialTraitors = new Set(hasDecoderSetting ? urlTraitors : [11])
   const checks: HTMLInputElement[] = []
   const checkGrid = el('div', { class: 'trait-checks' })
   for (let u = 0; u < N; u++) {
@@ -64,7 +65,7 @@ export async function initTracePanel(lab: Lab, mount: HTMLElement): Promise<void
   buildBtn.addEventListener('click', async () => {
     if (busy) return
     traitors = checks.flatMap((c, u) => (c.checked ? [u] : []))
-    scenarioSet({ t: traitors.map((u) => String(u + 1)).join(',') || null })
+    scenarioSet({ t: traitors.map((u) => String(u + 1)).join(',') || EMPTY_DECODER_SETTING })
     revoked.clear()
     decoder = { rings: traitors.map((u) => lab.rings[u]) }
     clear(probeLog)

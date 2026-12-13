@@ -15,6 +15,7 @@
 
 const state = new URLSearchParams(location.hash.replace(/^#/, ''))
 const scenarioChanges = new EventTarget()
+export const EMPTY_DECODER_SETTING = 'none'
 
 export function scenarioGet(key: string): string | null {
   return state.get(key)
@@ -63,6 +64,10 @@ function shareableScenarioUrl(): string {
   const settings = new URLSearchParams()
   for (const [key, pattern] of Object.entries(settingPatterns)) {
     const value = scenarioGet(key)
+    if (key === 't' && value === EMPTY_DECODER_SETTING) {
+      settings.set(key, value)
+      continue
+    }
     if (value && pattern.test(value) && (key !== 'seed' || Number.isSafeInteger(Number(value)))) {
       settings.set(key, value)
     }

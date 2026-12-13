@@ -80,6 +80,35 @@ test('a copied classroom settings link restores the cover without carrying messa
   await expect(restored.getByLabel('Broadcast message:')).toHaveValue(initial)
 })
 
+test('a scenario link restores an explicitly empty decoder selection', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => sessionStorage.setItem('empty-decoder-settings', value) },
+    })
+  })
+  await page.goto('.')
+  const trace = page.locator('#trace-app')
+  const selections = trace.getByRole('checkbox')
+  await expect(selections.and(page.locator(':checked'))).toHaveCount(1)
+  await trace.locator('#traitor-11').uncheck()
+  await trace.getByRole('button', { name: 'Build the pirate decoder' }).click()
+  await expect(trace).toContainText('nothing to trace')
+  await expect(trace.getByRole('button', { name: 'Run the trace' })).toBeDisabled()
+
+  await page.getByRole('button', { name: 'Copy scenario link' }).click()
+  await expect(page.locator('.copy-status')).toContainText('settings copied')
+  const copied = await page.evaluate(() => sessionStorage.getItem('empty-decoder-settings'))
+  expect(copied).not.toBeNull()
+  expect(new URLSearchParams(new URL(copied!).hash.slice(1)).get('t')).toBe('none')
+  const reopened = await page.context().newPage()
+  await reopened.goto(copied!)
+  const restoredTrace = reopened.locator('#trace-app')
+  const restoredSelections = restoredTrace.getByRole('checkbox')
+  await expect(restoredSelections).toHaveCount(16)
+  await expect(restoredSelections.and(reopened.locator(':checked'))).toHaveCount(0)
+  await expect(restoredTrace.getByRole('button', { name: 'Run the trace' })).toBeDisabled()
+})
+
 test('clipboard refusal offers a clean scenario link for the current cover', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
