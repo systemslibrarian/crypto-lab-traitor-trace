@@ -16,6 +16,7 @@ import { sdCover } from '../core/sd'
 import { aesGcmOpen, sealedSize } from '../core/primitives'
 import { leafNode, leavesUnder, N, pathToRoot, ROOT } from '../core/tree'
 import { el, hexShort, resultLine, subLabel, verdictCard, clear } from './dom'
+import { assessCoverReadback } from './cover-verdict'
 import { rangeLabel, type Lab } from './lab'
 import { createCopyLinkControl, scenarioGet, scenarioSet, scenarioSubscribers } from './scenario'
 import { createTreeView } from './tree-view'
@@ -279,27 +280,20 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     )
     const grid = el('div', { class: 'subscriber-grid', role: 'group', 'aria-label': 'Subscriber broadcast results' })
     reports.forEach((rep) => {
-      const isRevoked = revoked.has(rep.u)
-      const messageMatches = rep.opened && rep.plaintext === message
+      const access = assessCoverReadback(rep, revoked.has(rep.u), message)
       const btn = el('button', {
         type: 'button',
         class: 'sub-cell',
         id: `sub-cell-${rep.u}`,
         'aria-controls': detailBox.id,
       })
-      btn.classList.toggle('is-ok', messageMatches)
-      btn.classList.toggle('is-locked', !messageMatches)
+      btn.classList.toggle('is-ok', access.result === 'authorized')
+      btn.classList.toggle('is-locked', access.result === 'lockedOut')
       btn.append(
-        el('span', { class: 'sub-ico', 'aria-hidden': 'true', text: messageMatches ? '✓' : rep.opened ? '!' : '🔒' }),
+        el('span', { class: 'sub-ico', 'aria-hidden': 'true', text: access.icon }),
         el('span', { text: subLabel(rep.u) }),
       )
-      const observed = rep.opened
-        ? messageMatches ? 'decrypted the broadcast' : 'opened a message that differs from the sent text'
-        : isRevoked ? 'revoked, locked out' : 'could not decrypt'
-      btn.setAttribute(
-        'aria-label',
-        `Subscriber ${rep.u + 1}: ${observed}`,
-      )
+      btn.setAttribute('aria-label', `Subscriber ${rep.u + 1}: ${access.short}`)
       btn.addEventListener('click', () => {
         selected = rep.u
         void renderDetail()
@@ -388,24 +382,15 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'opening returned no plaintext' : 'skipped after key unwrap failed'),
       )
     }
-    // A successful opening and exact readback are separate observations.
-    const messageMatches = rep.opened && rep.plaintext === message
-    const accessMatches = !unexpectedUnwrap && (isRevoked ? !rep.opened : messageMatches)
+    const access = assessCoverReadback(rep, isRevoked, message)
+    const accessMatches = !unexpectedUnwrap && (access.result === 'authorized' || access.result === 'lockedOut')
     lines.push(
       resultLine(
         'Access verdict for this broadcast',
         accessMatches ? 'ok' : 'alarm',
         unexpectedUnwrap
           ? 'UNEXPECTED UNWRAP — this result does not verify the intended access rule'
-          : isRevoked
-          ? accessMatches
-            ? 'LOCKED OUT — revocation holding, exactly as intended'
-            : 'BREACH — a revoked subscriber decrypted; the system failed'
-          : accessMatches
-            ? 'AUTHORIZED — decryption succeeded for this authorized subscriber'
-            : rep.opened
-              ? 'MESSAGE MISMATCH — the opened text differs from the sent message'
-              : 'OUTAGE — an authorized subscriber was wrongly locked out',
+          : access.detail,
       ),
       resultLine('Setup fingerprint', 'neutral', `${lab.fingerprints[selected]} — saved when this subscriber’s key ring was created`),
     )

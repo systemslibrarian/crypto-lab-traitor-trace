@@ -308,6 +308,36 @@ test('a local broadcast error replaces pending status and the next draft can run
   await expect(cover.locator('#sub-detail')).toContainText('opened: “garden 🌱”')
 })
 
+test('a usable entry and a local opening failure do not establish an access verdict', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 845 })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const input = cover.getByRole('textbox', { name: 'Broadcast message:' })
+  const first = cover.locator('#sub-cell-0')
+  const detail = cover.locator('#sub-detail')
+  await first.press('Enter')
+  await expect(detail).toContainText('AUTHORIZED —')
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle)
+    crypto.subtle.decrypt = async () => { throw new DOMException('Local classroom failure', 'OperationError') }
+    window.addEventListener('restore-classroom-decrypt', () => { crypto.subtle.decrypt = decrypt }, { once: true })
+  })
+  await input.fill('a fresh classroom message')
+  await first.press('Enter')
+  await expect(first).toHaveAccessibleName('Subscriber 1: authorized, opening returned no plaintext')
+  await expect(first).not.toHaveClass(/is-ok|is-locked/)
+  await expect(detail).toContainText('OPENING FAILED')
+  await expect(detail).toContainText('The cause is unresolved.')
+  await expect(detail).not.toContainText('LOCKED OUT')
+  await page.evaluate(() => { window.dispatchEvent(new Event('restore-classroom-decrypt')) })
+  await input.fill('')
+  await expect(detail).toContainText('AUTHORIZED —')
+  await expect(detail).toContainText('opened: “”')
+  const scan = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+})
+
 test('a failed extra unwrap reports only what the browser returned', async ({ page }) => {
   await page.goto('./#m=sd&r=7,12')
   const cover = page.locator('#cover-app')
