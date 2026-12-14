@@ -48,8 +48,9 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
   wraps, compared with 14 per-recipient wraps. In SD, a merge replaces two leaves of the reduced
   tree with their common ancestor, so later merges can use internal nodes of the original tree.
   Revoking #1, #2, and #5 demonstrates this and gives 3 SD wraps or 4 CS wraps. All sixteen
-   decoders are tested against the real ciphertext. Selecting a subscriber highlights its
-   membership chain up to its one covering subset and compares both sides byte-for-byte:
+   decoders are tested against the real ciphertext. The summary reports how many outcomes
+   matched the access rule for that broadcast and flags unexpected results. Selecting a
+   subscriber highlights its membership chain up to its one covering subset and compares both sides byte-for-byte:
    the session key it unwrapped vs. the one the center generated. The subscriber uses a stored
    or derived subset key to unwrap that session key. Each detail view renders the
    **header scan, any tag result, and this broadcast’s access verdict as separate indicators**.

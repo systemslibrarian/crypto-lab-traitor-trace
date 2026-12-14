@@ -197,7 +197,12 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     lastSessionKey = sessionKey
     lastReports = reports
 
-    // headline numbers
+    const receiverResults = reports.map(report => assessCoverReadback(report, revoked.has(report.u), message))
+    const matchedCount = receiverResults.filter(result =>
+      result.result === 'authorized' || result.result === 'lockedOut',
+    ).length
+    const allMatched = matchedCount === reports.length
+
     clear(coverStatus)
     const r = revoked.size
     const naiveCount = N - r
@@ -207,7 +212,13 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       ? `${wrapLabel} — the same count as per-recipient wrapping`
       : `${wrapLabel} instead of ${naiveCount} per-recipient wraps`
     coverStatus.append(
-      verdictCard(r > 0 ? 'ok' : 'warn', [
+      verdictCard(allMatched ? 'ok' : 'alarm', [
+        resultLine(
+          'Receiver check',
+          allMatched ? 'ok' : 'alarm',
+          `${matchedCount} of ${reports.length} receiver outcomes matched the access rule for this broadcast.`
+            + (allMatched ? '' : ' Review the unexpected results below.'),
+        ),
         resultLine(
           'Cover computed',
           'neutral',
@@ -217,14 +228,14 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
         ),
         resultLine(
           'Key wraps per broadcast',
-          'ok',
+          'neutral',
           naiveCount === 0
             ? 'everyone is revoked — no subscriber has a usable key wrap for this broadcast'
             : `${comparison} — with ${r} revoked`,
         ),
         resultLine(
           'Setup keys reissued',
-          'ok',
+          'neutral',
           method === 'cs'
             ? '0 — authorized receivers already hold the applicable subtree key'
             : '0 — authorized receivers derive a subset wrapping key from setup labels or use the stored full-set key',
@@ -279,8 +290,8 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       }),
     )
     const grid = el('div', { class: 'subscriber-grid', role: 'group', 'aria-label': 'Subscriber broadcast results' })
-    reports.forEach((rep) => {
-      const access = assessCoverReadback(rep, revoked.has(rep.u), message)
+    reports.forEach((rep, index) => {
+      const access = receiverResults[index]
       const btn = el('button', {
         type: 'button',
         class: 'sub-cell',

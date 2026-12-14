@@ -47,6 +47,33 @@ test('an initial baseline error leaves the independent cover lesson usable', asy
   await expect(cover.locator('#stat-sd')).toHaveText('2')
 })
 
+test('the cover summary reports an unexpected receiver outcome and clears it on retry', async ({ page }) => {
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const status = cover.locator(':scope > [role="status"]')
+  const message = cover.getByRole('textbox', { name: 'Broadcast message:' })
+  await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).press('Enter')
+  await expect(status).toContainText('16 of 16 receiver outcomes matched')
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle)
+    crypto.subtle.decrypt = async () => {
+      crypto.subtle.decrypt = decrypt
+      throw new DOMException('Classroom decryption failure', 'OperationError')
+    }
+  })
+  await message.fill('Classroom broadcast with one unavailable opening')
+  await expect(status).toContainText('15 of 16 receiver outcomes matched')
+  await expect(status).toContainText('Review the unexpected results below.')
+  await expect(status.locator('.verdict-card')).toHaveClass(/is-alarm/)
+  await expect(cover.getByRole('button', { name: /authorized, opening returned no plaintext/ })).toHaveCount(1)
+  const { violations } = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+  await message.fill('A fresh classroom broadcast')
+  await expect(status).toContainText('16 of 16 receiver outcomes matched')
+  await expect(status).not.toContainText('Review the unexpected results below.')
+})
+
 test('a copied classroom settings link restores the cover without carrying message text', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
