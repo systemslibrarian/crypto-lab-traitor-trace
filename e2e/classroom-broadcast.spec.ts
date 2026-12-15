@@ -107,6 +107,42 @@ test('a copied classroom settings link restores the cover without carrying messa
   await expect(restored.getByLabel('Broadcast message:')).toHaveValue(initial)
 })
 
+test('a change to shareable settings retires an earlier copy confirmation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => sessionStorage.setItem('copied-settings', value) },
+    })
+  })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const copy = cover.getByRole('button', { name: 'Copy scenario link' })
+  const status = cover.locator('.copy-status')
+  const copiedRevocations = () => page.evaluate(() => {
+    const copied = new URL(sessionStorage.getItem('copied-settings')!)
+    return new URLSearchParams(copied.hash.slice(1)).get('r')
+  })
+
+  await expect(cover.locator('#stat-naive')).toHaveText('16')
+  await copy.press('Enter')
+  await expect(status).toContainText('broadcast text and session keys stay in this tab')
+  expect(await copiedRevocations()).toBeNull()
+
+  await cover.getByRole('textbox', { name: 'Broadcast message:' }).fill('Local classroom message')
+  await expect(status).toContainText('broadcast text and session keys stay in this tab')
+  await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).press('Enter')
+  await expect(status).toContainText('Copy again for the current settings.')
+  await expect(status).toHaveAttribute('role', 'status')
+  expect(await copiedRevocations()).toBeNull()
+  const { violations } = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+
+  await copy.press('Enter')
+  await expect(status).toContainText('broadcast text and session keys stay in this tab')
+  expect(await copiedRevocations()).toBe('7,12')
+  await expect(copy).toBeFocused()
+})
+
 test('a scenario link restores an explicitly empty decoder selection', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

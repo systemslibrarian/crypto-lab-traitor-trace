@@ -90,21 +90,32 @@ export function createCopyLinkControl(): HTMLElement {
   const manual = document.createElement('a')
   manual.hidden = true
   manual.textContent = 'Scenario settings link'
+  const earlierSettings = ' Earlier settings copied. Copy again for the current settings.'
+  let copiedLink: string | null = null
   scenarioChanges.addEventListener('change', () => {
-    if (!manual.hidden) manual.href = shareableScenarioUrl()
+    const link = shareableScenarioUrl()
+    if (!manual.hidden) manual.href = link
+    if (copiedLink !== null && copiedLink !== link) {
+      copiedLink = null
+      status.textContent = earlierSettings
+    }
   })
   let attempt = 0
   btn.addEventListener('click', async () => {
     const current = ++attempt
     const link = shareableScenarioUrl()
+    copiedLink = null
     manual.hidden = true
     status.textContent = ' Copying settings…'
     try {
       await navigator.clipboard.writeText(link)
       if (current === attempt) {
-        status.textContent = link === shareableScenarioUrl()
-          ? ' ✓ settings copied — broadcast text and session keys stay in this tab'
-          : ' Earlier settings copied. Copy again for the current settings.'
+        if (link === shareableScenarioUrl()) {
+          copiedLink = link
+          status.textContent = ' ✓ settings copied — broadcast text and session keys stay in this tab'
+        } else {
+          status.textContent = earlierSettings
+        }
       }
     } catch {
       if (current !== attempt) return
