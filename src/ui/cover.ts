@@ -18,7 +18,7 @@ import { leafNode, leavesUnder, N, pathToRoot, ROOT } from '../core/tree'
 import { el, hexShort, resultLine, subLabel, verdictCard, clear } from './dom'
 import { assessCoverReadback } from './cover-verdict'
 import { rangeLabel, type Lab } from './lab'
-import { createCopyLinkControl, readCoverScenario, scenarioGet, scenarioSet } from './scenario'
+import { createCopyLinkControl, readCoverScenario, scenarioSet } from './scenario'
 import { createTreeView } from './tree-view'
 
 const MAX_MESSAGE_UNITS = 120
@@ -34,8 +34,8 @@ function describeSdSubset(i: number, j: number | null): string {
 }
 
 export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void> {
-  let method: Method = scenarioGet('m') === 'cs' ? 'cs' : 'sd'
   const initial = readCoverScenario()
+  let method: Method | null = initial.method
   const revoked = new Set(initial.revoked)
   let invalidScenario = initial.invalid
   let message = 'This month’s licensed-content session key is inside.'
@@ -165,12 +165,17 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     clear(coverStatus)
     clear(headerCol)
     clear(decodersCol)
-    copyButton.disabled = invalidScenario
-    if (invalidScenario) {
+    copyButton.disabled = method === null || invalidScenario
+    if (method === null || invalidScenario) {
       tree.setState({ revoked, subsets: [] })
-      coverStatus.append(el('p', {
-        text: 'The link contains an invalid subscriber number. No broadcast was computed. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone to continue.',
-      }))
+      const reasons = []
+      if (method === null) {
+        reasons.push('The link contains an unrecognized cover method. Choose Complete subtree (CS) or Subset difference (SD).')
+      }
+      if (invalidScenario) {
+        reasons.push('The link contains an invalid subscriber number. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone.')
+      }
+      coverStatus.append(el('p', { text: [...reasons, 'No broadcast was computed.'].join(' ') }))
       return
     }
     scenarioSet({

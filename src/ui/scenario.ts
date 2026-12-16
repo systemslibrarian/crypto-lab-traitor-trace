@@ -13,6 +13,8 @@
  * contract (localStorage + toggle), and a URL override would fight it.
  */
 
+import type { Method } from '../core/broadcast'
+
 const state = new URLSearchParams(location.hash.replace(/^#/, ''))
 const scenarioChanges = new EventTarget()
 export const EMPTY_DECODER_SETTING = 'none'
@@ -48,12 +50,14 @@ export function scenarioSet(entries: Record<string, string | null>): void {
 const singleSubscriber = /^(?:[1-9]|1[0-6])$/
 const subscriberList = /^(?:[1-9]|1[0-6])(?:,(?:[1-9]|1[0-6]))*$/
 
-export function readCoverScenario(): { revoked: number[]; selected: number | null; invalid: boolean } {
+export function readCoverScenario(): { method: Method | null; revoked: number[]; selected: number | null; invalid: boolean } {
+  const method = scenarioGet('m') ?? 'sd'
   const rawRevoked = scenarioGet('r')
   const rawSelected = scenarioGet('s')
   const badRevoked = rawRevoked !== null && !subscriberList.test(rawRevoked)
   const badSelected = rawSelected !== null && !singleSubscriber.test(rawSelected)
   return {
+    method: method === 'cs' || method === 'sd' ? method : null,
     revoked: rawRevoked === null || badRevoked ? [] : rawRevoked.split(',').map((value) => Number(value) - 1),
     selected: rawSelected === null || badSelected ? null : Number(rawSelected) - 1,
     invalid: badRevoked || badSelected,
