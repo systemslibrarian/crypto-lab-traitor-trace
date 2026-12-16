@@ -18,7 +18,7 @@ import { leafNode, leavesUnder, N, pathToRoot, ROOT } from '../core/tree'
 import { el, hexShort, resultLine, subLabel, verdictCard, clear } from './dom'
 import { assessCoverReadback } from './cover-verdict'
 import { rangeLabel, type Lab } from './lab'
-import { createCopyLinkControl, scenarioGet, scenarioSet, scenarioSubscribers } from './scenario'
+import { createCopyLinkControl, readCoverScenario, scenarioGet, scenarioSet } from './scenario'
 import { createTreeView } from './tree-view'
 
 const MAX_MESSAGE_UNITS = 120
@@ -35,10 +35,11 @@ function describeSdSubset(i: number, j: number | null): string {
 
 export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void> {
   let method: Method = scenarioGet('m') === 'cs' ? 'cs' : 'sd'
-  const revoked = new Set<number>(scenarioSubscribers('r'))
+  const initial = readCoverScenario()
+  const revoked = new Set(initial.revoked)
+  let invalidScenario = initial.invalid
   let message = 'This month’s licensed-content session key is inside.'
-  const urlSelected = Number.parseInt(scenarioGet('s') ?? '', 10) - 1
-  let selected: number | null = urlSelected >= 0 && urlSelected < N ? urlSelected : null
+  let selected = initial.selected
   let lastBroadcast: Broadcast | null = null
   let lastSessionKey: Uint8Array | null = null
   let lastReports: DecryptReport[] = []
@@ -46,6 +47,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   let detailToken = 0
 
   const tree = createTreeView((u) => {
+    invalidScenario = false
     if (revoked.has(u)) revoked.delete(u)
     else revoked.add(u)
     void refresh()
@@ -69,6 +71,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
 
   const presetBtn = el('button', { type: 'button', class: 'primary', id: 'cover-preset', text: 'Revoke #7 + #12' })
   presetBtn.addEventListener('click', () => {
+    invalidScenario = false
     revoked.clear()
     revoked.add(6)
     revoked.add(11)
@@ -76,6 +79,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   })
   const clearBtn = el('button', { type: 'button', id: 'cover-clear', text: 'Restore everyone' })
   clearBtn.addEventListener('click', () => {
+    invalidScenario = false
     revoked.clear()
     void refresh()
   })
@@ -91,13 +95,15 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     void refresh()
   })
 
+  const copyControl = createCopyLinkControl()
+  const copyButton = copyControl.querySelector('button')!
   const controls = el('div', { class: 'controls-row' }, [
     methodSet,
     presetBtn,
     clearBtn,
     el('label', { for: 'cover-msg', text: 'Broadcast message:' }),
     msgInput,
-    createCopyLinkControl(),
+    copyControl,
   ])
 
   // --- results --------------------------------------------------------
@@ -159,8 +165,17 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     clear(coverStatus)
     clear(headerCol)
     clear(decodersCol)
+    copyButton.disabled = invalidScenario
+    if (invalidScenario) {
+      tree.setState({ revoked, subsets: [] })
+      coverStatus.append(el('p', {
+        text: 'The link contains an invalid subscriber number. No broadcast was computed. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone to continue.',
+      }))
+      return
+    }
     scenarioSet({
       m: method,
+      s: selected === null ? null : String(selected + 1),
       r: [...revoked].sort((a, b) => a - b).map((u) => String(u + 1)).join(',') || null,
     })
     const cs = csCover(revoked)

@@ -627,3 +627,15 @@ test('subset difference merges leaves of the reduced tree', async ({ page }) => 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })
+
+test('a malformed cover link waits for an explicit classroom setting', async ({ page }) => {
+  await page.goto('.#m=cs&r=7oops,12&s=3abc')
+  const cover = page.locator('#cover-app')
+  await expect(cover.getByText(/invalid subscriber number/)).toContainText('No broadcast was computed')
+  await expect(cover.locator('.header-list')).toHaveCount(0)
+  await expect(cover.getByRole('button', { name: 'Copy scenario link' })).toBeDisabled()
+  await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).press('Enter')
+  await expect(cover.locator('#stat-cs')).toHaveText('6')
+  await expect(cover.locator('#stat-sd')).toHaveText('2')
+  await expect(cover.getByRole('button', { name: 'Copy scenario link' })).toBeEnabled()
+})
