@@ -477,9 +477,15 @@ test('an unexpected extra unwrap suppresses the access pass', async ({ page }) =
   await expect(detail).not.toContainText('opened: “')
 })
 
-test('an empty cover stops at the header scan', async ({ page }) => {
-  await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
+test('a same-tab link replaces the cover and an empty cover stops at the header scan', async ({ page }) => {
+  await page.goto('./#m=cs')
   const cover = page.locator('#cover-app')
+  const message = cover.getByLabel('Broadcast message:')
+  await message.fill('Same-tab classroom draft 🍎')
+  await expect(cover.locator('#stat-naive')).toHaveText('16')
+  await page.goto('./#m=sd&r=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16&s=1')
+  await expect(cover.getByRole('radio', { name: 'Subset difference (SD)' })).toBeChecked()
+  await expect(message).toHaveValue('Same-tab classroom draft 🍎')
   await expect(cover.locator('#stat-cs')).toHaveText('0')
   await expect(cover.locator('#stat-sd')).toHaveText('0')
   await expect(cover.locator('#stat-naive')).toHaveText('0')
@@ -490,6 +496,14 @@ test('an empty cover stops at the header scan', async ({ page }) => {
   await expect(detail).toContainText('Access verdict for this broadcast')
   await expect(detail).toContainText('LOCKED OUT')
   await expect(detail).not.toContainText('AES-GCM, forced anyway')
+
+  await page.goto('./#m=unknown&r=7')
+  await expect(cover).toContainText('No broadcast was computed')
+  await expect(cover.locator('.header-list')).toHaveCount(0)
+  await expect(cover.getByRole('button', { name: 'Copy scenario link' })).toBeDisabled()
+  await page.goto('./#m=cs')
+  await expect(cover.locator('#stat-naive')).toHaveText('16')
+  await expect(message).toHaveValue('Same-tab classroom draft 🍎')
 })
 
 test('the sticky top bar never covers a control scrolled into view', async ({ page }) => {

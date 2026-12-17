@@ -50,10 +50,10 @@ export function scenarioSet(entries: Record<string, string | null>): void {
 const singleSubscriber = /^(?:[1-9]|1[0-6])$/
 const subscriberList = /^(?:[1-9]|1[0-6])(?:,(?:[1-9]|1[0-6]))*$/
 
-export function readCoverScenario(): { method: Method | null; revoked: number[]; selected: number | null; invalid: boolean } {
-  const method = scenarioGet('m') ?? 'sd'
-  const rawRevoked = scenarioGet('r')
-  const rawSelected = scenarioGet('s')
+export function readCoverScenario(settings = state): { method: Method | null; revoked: number[]; selected: number | null; invalid: boolean } {
+  const method = settings.get('m') ?? 'sd'
+  const rawRevoked = settings.get('r')
+  const rawSelected = settings.get('s')
   const badRevoked = rawRevoked !== null && !subscriberList.test(rawRevoked)
   const badSelected = rawSelected !== null && !singleSubscriber.test(rawSelected)
   return {

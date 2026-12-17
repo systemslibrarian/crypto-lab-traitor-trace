@@ -428,5 +428,21 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     detailBox.append(verdictCard(accessMatches ? 'ok' : 'alarm', lines))
   }
 
+  window.addEventListener('hashchange', () => {
+    const settings = new URLSearchParams(location.hash.slice(1))
+    if (!['m', 'r', 's'].some((key) => settings.has(key))) return
+    const next = readCoverScenario(settings)
+    method = next.method
+    invalidScenario = next.invalid
+    selected = next.selected
+    revoked.clear()
+    for (const subscriber of next.revoked) revoked.add(subscriber)
+    for (const radio of methodSet.querySelectorAll<HTMLInputElement>('input')) {
+      radio.checked = radio.value === method
+    }
+    scenarioSet({ m: settings.get('m'), r: settings.get('r'), s: settings.get('s') })
+    void refresh()
+  })
+
   await refresh()
 }
