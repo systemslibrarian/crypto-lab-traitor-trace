@@ -1,6 +1,18 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test('the group messaging comparison scopes stateless reception to this exercise', async ({ page }) => {
+  await page.goto('.')
+  const comparison = page.locator('section[aria-labelledby="h-nongoals"]')
+  await expect(comparison).toContainText('In this subset-cover exercise, receivers keep their setup keys')
+  await expect(comparison).toContainText('can open a new authorized broadcast even if they missed earlier broadcasts')
+  await expect(comparison).toContainText('MLS members process group updates and advance their shared state across epochs')
+  const { violations } = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="h-nongoals"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+})
+
 test('a local baseline error replaces pending status and allows the next comparison', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

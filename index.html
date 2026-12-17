@@ -300,10 +300,12 @@
         <h2 id="h-nongoals">What this isn't</h2>
         <ul>
           <li>
-            <strong>Not group messaging.</strong> MLS gives forward secrecy via TreeKEM, an
-            interactive protocol where members talk to each other; broadcast encryption is
-            stateless — the center transmits, receivers never reply, and revocation needs no
-            cooperation. See
+            <strong>Group messaging comparison.</strong>
+            <a href="https://www.rfc-editor.org/rfc/rfc9420.html#section-1">MLS</a> members process group updates
+            and advance their shared state across epochs. In this subset-cover exercise,
+            receivers keep their setup keys and can open a new authorized broadcast even if
+            they missed earlier broadcasts. The sender changes the cover without requiring
+            receiver replies. See
             <a href="https://systemslibrarian.github.io/crypto-lab-mls-group/">crypto-lab-mls-group</a>.
           </li>
           <li>

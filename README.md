@@ -19,6 +19,10 @@ binary tree of subscribers, with **both** canonical instantiations built and com
   independent of N for `r ≥ 1`. Both methods use one full-set entry at `r = 0` and zero entries
   at `r = N`.
 
+Receivers in this exercise keep their setup keys across broadcasts and can open a new
+authorized broadcast after missing earlier ones. This is the stateless-receiver model
+described by [Naor–Naor–Lotspiech, §1](https://www.wisdom.weizmann.ac.il/~naor/PAPERS/2nl.pdf).
+
 Payloads and key wraps use WebCrypto **AES-256-GCM**. A subscriber with no usable header entry
 stops before GCM. An attempted key unwrap or payload open has its own tag result. The in-memory cover has no whole-header authentication or sender signature. The access verdict compares this receiver’s outcome with the current revocation setting.
 The wrap counter includes IV, encrypted key and tag, and excludes identifiers, framing and
