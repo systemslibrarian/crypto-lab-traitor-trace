@@ -1281,15 +1281,20 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#collusion-seed').fill('123456');
   await page.locator('#run-collusion').click();
   await expect(page.locator('.hist-row').first()).toBeVisible({ timeout: 180_000 });
-  await expect(page.locator('#collusion-app')).toContainText('25 independent traces');
-  await scanAt('Exhibit 4: 25 evasive traces, the histogram of who got accused');
+  // The heading names the run count and the strategy (62c509a renamed it from
+  // "Who got accused (25 independent traces, … evasive box)" to candidate
+  // credentials); waiting on both pins the scan to the finished evasive batch.
+  await expect(page.locator('#collusion-app h3', { hasText: 'Candidate credentials (25 traces' }))
+    .toContainText('evasive decoder)');
+  await scanAt('Exhibit 4: 25 evasive traces, the histogram of candidate credentials');
 
   // The other strategy — the branch where the guarantee HOLDS, which the lab
   // does not ship on and a single-configuration gate would never render.
   await page.locator('#strat-greedy').check();
   await page.locator('#run-collusion').click();
-  await expect(page.locator('#collusion-app')).toContainText('greedy box', { timeout: 180_000 });
-  await scanAt('Exhibit 4 on the greedy box: the guarantee holding');
+  await expect(page.locator('#collusion-app h3', { hasText: 'Candidate credentials (25 traces' }))
+    .toContainText('greedy decoder)', { timeout: 180_000 });
+  await scanAt('Exhibit 4 on the greedy decoder: the guarantee holding');
 
   // Everything the page can render has now been rendered.
   await openAllDisclosures(page, false);
