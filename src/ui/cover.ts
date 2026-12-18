@@ -84,11 +84,11 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     void refresh()
   })
 
-  const msgInput = el('input', {
-    type: 'text',
+  const msgInput = el('textarea', {
+    rows: '2',
     id: 'cover-msg',
     'aria-describedby': 'cover-message-limit',
-  }) as HTMLInputElement
+  }) as HTMLTextAreaElement
   msgInput.value = message
   msgInput.addEventListener('input', () => {
     message = msgInput.value
@@ -115,7 +115,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   const messageLimit = el('p', {
     class: 'panel-lead',
     id: 'cover-message-limit',
-    text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. An emoji such as 🍎 uses two units.`,
+    text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. A line break is stored as one LF; an emoji such as 🍎 uses two units.`,
   })
   mount.append(controls, messageLimit, tree.root, coverStatus, columns)
 
@@ -409,9 +409,13 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
           ),
         )
       }
-      lines.push(
-      resultLine('AES-GCM payload', rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral', rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'opening returned no plaintext' : 'skipped after key unwrap failed'),
+      const payloadLine = resultLine(
+        'AES-GCM payload',
+        rep.opened ? 'ok' : rep.unwrapOk ? 'alarm' : 'neutral',
+        rep.opened ? `opened: “${rep.plaintext}”` : rep.unwrapOk ? 'opening returned no plaintext' : 'skipped after key unwrap failed',
       )
+      payloadLine.classList.add('cover-payload')
+      lines.push(payloadLine)
     }
     const access = assessCoverReadback(rep, isRevoked, message)
     const accessMatches = !unexpectedUnwrap && (access.result === 'authorized' || access.result === 'lockedOut')

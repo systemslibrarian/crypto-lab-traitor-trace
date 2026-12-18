@@ -257,7 +257,7 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   await page.goto('.')
   const cover = page.locator('#cover-app')
   const detail = cover.locator('#sub-detail')
-  const message = '\uFEFFé'
+  const message = '\uFEFFé\n  Beat two '
   const input = cover.getByLabel('Broadcast message:')
   await cover.getByText('What the wrapped-key byte count includes', { exact: true }).click()
   await expect(cover.locator('.expert').filter({ hasText: 'What the wrapped-key byte count includes' }))
@@ -284,8 +284,10 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   await expect(detail).toContainText('Subscriber #2')
   await first.press('Enter')
   await input.fill(message)
+  await expect(input).toHaveValue(message)
   await input.press('Tab')
   await expect.poll(() => detail.textContent()).toContain(`opened: “${message}”`)
+  await expect(detail.locator('.cover-payload .status-ok')).toHaveCSS('white-space', 'pre-wrap')
   await expect(first).toHaveAttribute('aria-current', 'true')
   await input.fill('')
   await input.press('Tab')

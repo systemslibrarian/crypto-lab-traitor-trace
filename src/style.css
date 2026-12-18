@@ -206,6 +206,7 @@ details.expert[open] > summary {
 #app a:focus-visible,
 #app select:focus-visible,
 #app input:focus-visible,
+#app textarea:focus-visible,
 #app [tabindex='0']:focus-visible,
 #app summary:focus-visible {
   outline: 2px solid var(--accent-strong);
@@ -230,7 +231,8 @@ details.expert[open] > summary {
     5px 5px;
   background-repeat: no-repeat;
 }
-#app input[type='text'] {
+#app input[type='text'],
+#app #cover-msg {
   font: inherit;
   color: var(--text);
   background: var(--bg-inset);
@@ -239,6 +241,9 @@ details.expert[open] > summary {
   padding: 0.4rem 0.6rem;
   width: min(100%, 30rem);
   box-sizing: border-box;
+}
+#app #cover-msg {
+  resize: vertical;
 }
 #app input.seed-input {
   width: 7rem;
@@ -296,6 +301,9 @@ fieldset legend {
 .result-line > span:not(.result-label) {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.cover-payload > span:not(.result-label) {
+  white-space: pre-wrap;
 }
 /* Below 640px the rigid 11.5rem label column leaves the value about 90px —
    narrower than one digest — so stack the pair instead of squeezing it. */
