@@ -13,7 +13,7 @@ test('the group messaging comparison scopes stateless reception to this exercise
   expect(violations).toEqual([])
 })
 
-test('a local baseline error replaces pending status and allows the next comparison', async ({ page }) => {
+test('a local baseline error supports retrying the same revocation setting', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('.')
@@ -38,6 +38,14 @@ test('a local baseline error replaces pending status and allows the next compari
   const { violations } = await new AxeBuilder({ page }).include('#naive-app')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations).toEqual([])
+  const retry = baseline.getByRole('button', { name: 'Retry comparison' })
+  await retry.press('Enter')
+  await expect(status).toContainText('15 header entries')
+  await expect(baseline).toContainText('15 entries, 900 wrapped-key bytes')
+  await expect(baseline).toContainText('15 subscriber wraps (900 wrapped-key bytes)')
+  await expect(toggle).toHaveText('Restore subscriber #7')
+  await expect(toggle).toBeFocused()
+  await expect(retry).toHaveCount(0)
   await toggle.press('Enter')
   await expect(status).toContainText('16 header entries')
   expect(errors).toEqual([])

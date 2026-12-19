@@ -20,13 +20,18 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
   const grid = el('div', { class: 'naive-grid' })
 
   const toggle = el('button', { class: 'primary', type: 'button', id: 'naive-revoke' })
-  const controls = el('div', { class: 'controls-row' }, [toggle])
+  const retry = el('button', { type: 'button', hidden: '', text: 'Retry comparison' })
+  const controls = el('div', { class: 'controls-row' }, [toggle, retry])
   const summary = el('div', { role: 'status', 'aria-live': 'polite' })
 
   mount.append(controls, grid, summary)
 
   toggle.addEventListener('click', () => {
     revoked = !revoked
+    void render(revoked)
+  })
+  retry.addEventListener('click', () => {
+    if (retry.hidden || retry.getAttribute('aria-disabled') === 'true') return
     void render(revoked)
   })
 
@@ -37,12 +42,18 @@ export async function initNaivePanel(lab: Lab, mount: HTMLElement): Promise<void
       : `Revoke subscriber ${subLabel(REVOKEE)}`
     grid.replaceChildren()
     summary.textContent = 'Updating the comparison…'
+    retry.setAttribute('aria-disabled', 'true')
 
     try {
       await computeComparison(revoked, current)
+      if (current !== revision) return
+      if (document.activeElement === retry) toggle.focus()
+      retry.hidden = true
     } catch {
       if (current === revision) {
-        summary.textContent = 'The browser could not complete this comparison. Change the revocation setting to try again.'
+        summary.textContent = 'The browser could not complete this comparison. Retry the current revocation setting.'
+        retry.hidden = false
+        retry.removeAttribute('aria-disabled')
       }
     }
   }
