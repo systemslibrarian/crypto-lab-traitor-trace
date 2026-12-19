@@ -389,25 +389,42 @@ test('an over-limit message is preserved and no shortened message is sent', asyn
   await expect(cover.locator('#sub-detail')).toContainText(`opened: “${atLimit}”`)
 })
 
-test('a local broadcast error replaces pending status and the next draft can run', async ({ page }) => {
+test('a local broadcast error can retry the exact same classroom draft', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('.')
   const cover = page.locator('#cover-app')
   const error = cover.getByRole('status').filter({ hasText: 'could not complete the broadcast check' })
   const input = cover.getByRole('textbox', { name: 'Broadcast message:' })
+  const retry = cover.getByRole('button', { name: 'Retry broadcast' })
   await cover.locator('#sub-cell-0').click()
   await expect(cover.locator('#sub-detail')).toContainText('AUTHORIZED')
 
-  await page.evaluate(() => {
+  const draft = 'garden 🌱\nsecond line'
+  await page.evaluate((message) => {
     const encrypt = crypto.subtle.encrypt.bind(crypto.subtle)
-    crypto.subtle.encrypt = async (...args) => {
+    crypto.subtle.encrypt = async (algorithm, key, data) => {
+      if (new TextDecoder().decode(data) !== message) return encrypt(algorithm, key, data)
       crypto.subtle.encrypt = encrypt
       throw new DOMException('Classroom encryption failure', 'OperationError')
     }
-  })
-  await input.fill('garden')
+  }, draft)
+  await input.evaluate((field: HTMLTextAreaElement, message) => {
+    field.value = message
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }, draft)
   await expect(error).toBeVisible()
   await expect(cover.locator('.header-list')).toHaveCount(0)
   await expect(cover.locator('#sub-detail')).toHaveCount(0)
+  const scan = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+
+  await retry.press('Enter')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue(draft)
+  await expect(retry).toBeHidden()
+  await expect(cover.locator('.cover-payload')).toContainText(`opened: “${draft}”`)
+  await expect(cover).toContainText('16 of 16 receiver outcomes matched')
 
   await input.fill('garden 🌱')
   await cover.locator('#sub-cell-0').click()

@@ -108,6 +108,11 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
 
   // --- results --------------------------------------------------------
   const coverStatus = el('div', { role: 'status', 'aria-live': 'polite' })
+  const retryButton = el('button', { type: 'button', hidden: '', text: 'Retry broadcast' })
+  retryButton.addEventListener('click', () => {
+    msgInput.focus()
+    void refresh()
+  })
   const headerCol = el('div', {})
   const decodersCol = el('div', {})
   const columns = el('div', { class: 'cover-columns' }, [headerCol, decodersCol])
@@ -117,7 +122,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     id: 'cover-message-limit',
     text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. A line break is stored as one LF; an emoji such as 🍎 uses two units.`,
   })
-  mount.append(controls, messageLimit, tree.root, coverStatus, columns)
+  mount.append(controls, messageLimit, tree.root, coverStatus, retryButton, columns)
 
   mount.insertAdjacentHTML(
     'beforeend',
@@ -162,6 +167,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     ++detailToken
     lastBroadcast = null
     tree.setFocus(null)
+    retryButton.hidden = true
     clear(coverStatus)
     clear(headerCol)
     clear(decodersCol)
@@ -207,7 +213,8 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       }))
       .catch(() => {
         if (token === runToken) {
-          coverStatus.textContent = 'The browser could not complete the broadcast check. Change a broadcast setting or edit the message to try again.'
+          coverStatus.textContent = 'The browser could not complete the broadcast check. Retry to check the same message and settings.'
+          retryButton.hidden = false
         }
         return null
       })
