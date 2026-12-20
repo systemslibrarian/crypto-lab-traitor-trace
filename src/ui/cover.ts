@@ -107,7 +107,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   ])
 
   // --- results --------------------------------------------------------
-  const coverStatus = el('div', { role: 'status', 'aria-live': 'polite' })
+  const coverStatus = el('div', { role: 'status' })
+  const coverDetails = el('div', {})
+  const coverReport = el('div', {}, [coverStatus, coverDetails])
   const retryButton = el('button', { type: 'button', hidden: '', text: 'Retry broadcast' })
   retryButton.addEventListener('click', () => {
     msgInput.focus()
@@ -122,7 +124,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     id: 'cover-message-limit',
     text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. A line break is stored as one LF; an emoji such as 🍎 uses two units.`,
   })
-  mount.append(controls, messageLimit, tree.root, coverStatus, retryButton, columns)
+  mount.append(controls, messageLimit, tree.root, coverReport, retryButton, columns)
 
   mount.insertAdjacentHTML(
     'beforeend',
@@ -168,7 +170,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     lastBroadcast = null
     tree.setFocus(null)
     retryButton.hidden = true
+    coverReport.className = ''
     clear(coverStatus)
+    clear(coverDetails)
     clear(headerCol)
     clear(decodersCol)
     copyButton.disabled = method === null || invalidScenario
@@ -238,36 +242,37 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     const comparison = active === naiveCount
       ? `${wrapLabel} — the same count as per-recipient wrapping`
       : `${wrapLabel} instead of ${naiveCount} per-recipient wraps`
+    coverReport.className = allMatched ? 'verdict-card is-ok' : 'verdict-card is-alarm'
     coverStatus.append(
-      verdictCard(allMatched ? 'ok' : 'alarm', [
-        resultLine(
-          'Receiver check',
-          allMatched ? 'ok' : 'alarm',
-          `${matchedCount} of ${reports.length} receiver outcomes matched the access rule for this broadcast.`
-            + (allMatched ? '' : ' Review the unexpected results below.'),
-        ),
-        resultLine(
-          'Cover computed',
-          'neutral',
-          method === 'cs'
-            ? cs.map(describeCsNode).join('; ') || 'empty (everyone revoked)'
-            : sd.map((s) => describeSdSubset(s.i, s.j)).join('; ') || 'empty (everyone revoked)',
-        ),
-        resultLine(
-          'Key wraps per broadcast',
-          'neutral',
-          naiveCount === 0
-            ? 'everyone is revoked — no subscriber has a usable key wrap for this broadcast'
-            : `${comparison} — with ${r} revoked`,
-        ),
-        resultLine(
-          'Setup keys reissued',
-          'neutral',
-          method === 'cs'
-            ? '0 — authorized receivers already hold the applicable subtree key'
-            : '0 — authorized receivers derive a subset wrapping key from setup labels or use the stored full-set key',
-        ),
-      ]),
+      resultLine(
+        'Receiver check',
+        allMatched ? 'ok' : 'alarm',
+        `${matchedCount} of ${reports.length} receiver outcomes matched the access rule for this broadcast.`
+          + (allMatched ? '' : ' Review the unexpected results below.'),
+      ),
+    )
+    coverDetails.append(
+      resultLine(
+        'Cover computed',
+        'neutral',
+        method === 'cs'
+          ? cs.map(describeCsNode).join('; ') || 'empty (everyone revoked)'
+          : sd.map((s) => describeSdSubset(s.i, s.j)).join('; ') || 'empty (everyone revoked)',
+      ),
+      resultLine(
+        'Key wraps per broadcast',
+        'neutral',
+        naiveCount === 0
+          ? 'everyone is revoked — no subscriber has a usable key wrap for this broadcast'
+          : `${comparison} — with ${r} revoked`,
+      ),
+      resultLine(
+        'Setup keys reissued',
+        'neutral',
+        method === 'cs'
+          ? '0 — authorized receivers already hold the applicable subtree key'
+          : '0 — authorized receivers derive a subset wrapping key from setup labels or use the stored full-set key',
+      ),
     )
 
     // header entries
