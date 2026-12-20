@@ -163,6 +163,53 @@ test('a change to shareable settings retires an earlier copy confirmation', asyn
   await expect(copy).toBeFocused()
 })
 
+test('a pending scenario copy cannot be overtaken by another clipboard write', async ({ page }) => {
+  await page.addInitScript(() => {
+    let writes = 0
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(value: string) {
+          const attempt = ++writes
+          sessionStorage.setItem('scenario-write-count', String(attempt))
+          if (attempt === 1) {
+            await new Promise<void>(resolve => {
+              window.addEventListener('finish-scenario-copy', () => resolve(), { once: true })
+            })
+          }
+          sessionStorage.setItem('copied-settings', value)
+        },
+      },
+    })
+  })
+  await page.goto('.')
+  const cover = page.locator('#cover-app')
+  const copy = cover.getByRole('button', { name: 'Copy scenario link' })
+  const status = cover.locator('.copy-status')
+  const read = (key: string) => page.evaluate(name => sessionStorage.getItem(name), key)
+  const revocations = (link: string) => new URLSearchParams(new URL(link).hash.slice(1)).get('r')
+
+  await copy.press('Enter')
+  await expect(status).toContainText('Copying settings')
+  await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).press('Enter')
+  await expect(cover.locator('#stat-naive')).toHaveText('14')
+  await copy.press('Enter')
+  expect(await read('scenario-write-count')).toBe('1')
+  await expect(copy).toHaveAttribute('aria-disabled', 'true')
+  await expect(copy).toBeFocused()
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-scenario-copy')))
+  await expect(status).toContainText('Copy again for the current settings')
+  expect(revocations((await read('copied-settings'))!)).toBeNull()
+  await expect(copy).toBeEnabled()
+  await copy.press('Enter')
+  await expect(status).toContainText('settings copied')
+  expect(await read('scenario-write-count')).toBe('2')
+  expect(revocations((await read('copied-settings'))!)).toBe('7,12')
+  await expect(copy).toBeFocused()
+  const { violations } = await new AxeBuilder({ page }).include('#cover-app')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations).toEqual([])
+})
+
 test('a scenario link restores an explicitly empty decoder selection', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

@@ -117,28 +117,30 @@ export function createCopyLinkControl(): HTMLElement {
       status.textContent = earlierSettings
     }
   })
-  let attempt = 0
+  let copying = false
   btn.addEventListener('click', async () => {
-    const current = ++attempt
+    if (copying) return
     const link = shareableScenarioUrl()
+    copying = true
+    btn.setAttribute('aria-disabled', 'true')
     copiedLink = null
     manual.hidden = true
     status.textContent = ' Copying settings…'
     try {
       await navigator.clipboard.writeText(link)
-      if (current === attempt) {
-        if (link === shareableScenarioUrl()) {
-          copiedLink = link
-          status.textContent = ' ✓ settings copied — broadcast text and session keys stay in this tab'
-        } else {
-          status.textContent = earlierSettings
-        }
+      if (link === shareableScenarioUrl()) {
+        copiedLink = link
+        status.textContent = ' ✓ settings copied — broadcast text and session keys stay in this tab'
+      } else {
+        status.textContent = earlierSettings
       }
     } catch {
-      if (current !== attempt) return
       status.textContent = ' Clipboard copy failed. Copy the link manually. '
       manual.href = shareableScenarioUrl()
       manual.hidden = false
+    } finally {
+      copying = false
+      btn.removeAttribute('aria-disabled')
     }
   })
   wrap.append(btn, status, manual)
