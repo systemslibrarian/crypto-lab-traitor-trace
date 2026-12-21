@@ -337,12 +337,18 @@ test('the cover preserves exact text and labels counts at phone width', async ({
   await expect(first).toHaveAttribute('aria-current', 'false')
   await expect(results.locator('[aria-current="true"]')).toHaveCount(1)
   await expect(detail).toContainText('Subscriber #2')
+  await expect(detail).not.toHaveAttribute('role', 'status')
+  await expect(detail).not.toHaveAttribute('aria-live', 'polite')
+  const subscriberStatus = cover.getByRole('status', { name: 'Selected subscriber result' })
+  await expect(subscriberStatus).toHaveText('Subscriber #2: decrypted the broadcast.')
   await first.press('Enter')
   await input.fill(message)
   await expect(input).toHaveValue(message)
   await input.press('Tab')
   await expect.poll(() => detail.textContent()).toContain(`opened: “${message}”`)
   await expect(detail.locator('.cover-payload .status-ok')).toHaveCSS('white-space', 'pre-wrap')
+  await expect(subscriberStatus).toHaveText('Subscriber #1: decrypted the broadcast.')
+  await expect(subscriberStatus).not.toContainText('Beat two')
   await expect(first).toHaveAttribute('aria-current', 'true')
   await input.fill('')
   await input.press('Tab')
@@ -412,13 +418,19 @@ test('editing retires old plaintext before the field loses focus', async ({ page
     field.focus()
     field.value = 'Second classroom notice'
     field.dispatchEvent(new Event('input', { bubbles: true }))
-    return document.querySelector('#sub-detail')?.textContent ?? ''
+    return {
+      detail: document.querySelector('#sub-detail')?.textContent ?? '',
+      status: document.querySelector('[aria-label="Selected subscriber result"]')?.textContent ?? '',
+    }
   })
-  expect(immediate).not.toContain('First classroom notice')
+  expect(immediate.detail).not.toContain('First classroom notice')
+  expect(immediate.status).toBe('')
   await expect(input).toBeFocused()
   await input.fill('Final classroom notice')
   await expect(detail).toContainText('opened: “Final classroom notice”')
   await expect(detail).not.toContainText('Second classroom notice')
+  await expect(cover.getByRole('status', { name: 'Selected subscriber result' }))
+    .toHaveText('Subscriber #1: decrypted the broadcast.')
   await expect(input).toBeFocused()
 })
 

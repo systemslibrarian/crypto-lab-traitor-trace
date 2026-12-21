@@ -108,6 +108,11 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
 
   // --- results --------------------------------------------------------
   const coverStatus = el('div', { role: 'status' })
+  const subscriberStatus = el('p', {
+    role: 'status',
+    class: 'visually-hidden',
+    'aria-label': 'Selected subscriber result',
+  })
   const coverDetails = el('div', {})
   const coverReport = el('div', {}, [coverStatus, coverDetails])
   const retryButton = el('button', { type: 'button', hidden: '', text: 'Retry broadcast' })
@@ -124,7 +129,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     id: 'cover-message-limit',
     text: `The broadcast accepts up to ${MAX_MESSAGE_UNITS} UTF-16 code units. A line break is stored as one LF; an emoji such as 🍎 uses two units.`,
   })
-  mount.append(controls, messageLimit, tree.root, coverReport, retryButton, columns)
+  mount.append(controls, messageLimit, tree.root, coverReport, retryButton, subscriberStatus, columns)
 
   mount.insertAdjacentHTML(
     'beforeend',
@@ -172,6 +177,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     retryButton.hidden = true
     coverReport.className = ''
     clear(coverStatus)
+    clear(subscriberStatus)
     clear(coverDetails)
     clear(headerCol)
     clear(decodersCol)
@@ -348,11 +354,12 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     await renderDetail()
   }
 
-  const detailBox = el('div', { role: 'status', 'aria-live': 'polite', id: 'sub-detail' })
+  const detailBox = el('div', { role: 'region', 'aria-label': 'Selected subscriber details', id: 'sub-detail' })
 
   async function renderDetail(): Promise<void> {
     const token = ++detailToken
     clear(detailBox)
+    clear(subscriberStatus)
     decodersCol.querySelectorAll('.sub-cell').forEach((button, index) => {
       button.setAttribute('aria-current', String(index === selected))
     })
@@ -442,6 +449,8 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       resultLine('Setup fingerprint', 'neutral', `${lab.fingerprints[selected]} — saved when this subscriber’s key ring was created`),
     )
     detailBox.append(verdictCard(accessMatches ? 'ok' : 'alarm', lines))
+    const outcome = unexpectedUnwrap ? 'unexpected key unwrap, access is unverified' : access.short
+    subscriberStatus.textContent = `Subscriber ${subLabel(selected)}: ${outcome}.`
   }
 
   window.addEventListener('hashchange', () => {
