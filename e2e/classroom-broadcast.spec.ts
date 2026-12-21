@@ -70,7 +70,7 @@ test('an initial baseline error leaves the independent cover lesson usable', asy
 test('the cover summary reports an unexpected receiver outcome and clears it on retry', async ({ page }) => {
   await page.goto('.')
   const cover = page.locator('#cover-app')
-  const status = cover.locator(':scope > [role="status"]')
+  const status = cover.getByRole('status', { name: 'Broadcast check summary', exact: true })
   const message = cover.getByRole('textbox', { name: 'Broadcast message:' })
   await cover.getByRole('button', { name: 'Revoke #7 + #12', exact: true }).press('Enter')
   await expect(status).toContainText('16 of 16 receiver outcomes matched')

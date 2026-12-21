@@ -107,7 +107,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
   ])
 
   // --- results --------------------------------------------------------
-  const coverStatus = el('div', { role: 'status' })
+  const coverStatus = el('div', { role: 'status', 'aria-label': 'Broadcast check summary' })
   const subscriberStatus = el('p', {
     role: 'status',
     class: 'visually-hidden',
