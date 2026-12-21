@@ -114,7 +114,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     'aria-label': 'Selected subscriber result',
   })
   const coverDetails = el('div', { role: 'region', 'aria-label': 'Broadcast result details' })
-  const coverReport = el('div', {}, [coverStatus, coverDetails])
+  const coverReport = el('div', { role: 'region', 'aria-label': 'Broadcast check result' }, [coverStatus, coverDetails])
   const retryButton = el('button', { type: 'button', hidden: '', text: 'Retry broadcast' })
   retryButton.addEventListener('click', () => {
     msgInput.focus()

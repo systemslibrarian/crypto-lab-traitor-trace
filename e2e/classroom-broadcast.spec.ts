@@ -84,7 +84,7 @@ test('the cover summary reports an unexpected receiver outcome and clears it on 
   await message.fill('Classroom broadcast with one unavailable opening')
   await expect(status).toContainText('15 of 16 receiver outcomes matched')
   await expect(status).toContainText('Review the unexpected results below.')
-  await expect(cover.getByRole('region', { name: 'Broadcast result details', exact: true }).locator('.verdict-card')).toHaveClass(/is-alarm/)
+  await expect(cover.getByRole('region', { name: 'Broadcast check result', exact: true })).toHaveClass(/is-alarm/)
   await expect(cover.getByRole('button', { name: /authorized, opening returned no plaintext/ })).toHaveCount(1)
   const { violations } = await new AxeBuilder({ page }).include('#cover-app')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
