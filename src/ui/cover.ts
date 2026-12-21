@@ -113,7 +113,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     class: 'visually-hidden',
     'aria-label': 'Selected subscriber result',
   })
-  const coverDetails = el('div', {})
+  const coverDetails = el('div', { role: 'region', 'aria-label': 'Broadcast result details' })
   const coverReport = el('div', {}, [coverStatus, coverDetails])
   const retryButton = el('button', { type: 'button', hidden: '', text: 'Retry broadcast' })
   retryButton.addEventListener('click', () => {
