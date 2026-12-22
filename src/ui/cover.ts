@@ -182,6 +182,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     clear(headerCol)
     clear(decodersCol)
     copyButton.disabled = method === null || invalidScenario
+    const messageTooLong = message.length > MAX_MESSAGE_UNITS
+    const lengthError = `Shorten the message to ${MAX_MESSAGE_UNITS} units or fewer.`
+    msgInput.setAttribute('aria-invalid', String(messageTooLong))
     if (method === null || invalidScenario) {
       tree.setState({ revoked, subsets: [] })
       const reasons = []
@@ -191,6 +194,7 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       if (invalidScenario) {
         reasons.push('The link contains an invalid subscriber number. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone.')
       }
+      if (messageTooLong) reasons.push(lengthError)
       coverStatus.append(el('p', { text: [...reasons, 'No broadcast was computed.'].join(' ') }))
       return
     }
@@ -206,11 +210,9 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       subsets: method === 'cs' ? cs.map((node) => ({ i: node, j: null })) : sd,
     })
 
-    const messageTooLong = message.length > MAX_MESSAGE_UNITS
-    msgInput.setAttribute('aria-invalid', String(messageTooLong))
     if (messageTooLong) {
       coverStatus.append(el('p', {
-        text: `Shorten the message to ${MAX_MESSAGE_UNITS} units or fewer. Nothing was sent.`,
+        text: `${lengthError} Nothing was sent.`,
       }))
       return
     }
