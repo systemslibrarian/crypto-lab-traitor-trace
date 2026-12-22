@@ -1,0 +1,262 @@
+{
+  "recordedAt": "2026-12-22T18:26:16.415Z",
+  "testFile": "src/challenge/frame-innocent.test.ts",
+  "sourceSha256": "ba58314e97878e88bd972fd2803c17b601a58cd8b9c2c1b69e59a1d07a7e2e99",
+  "baselineArtifactSha256": "5f5d839aec527ab5f0826d88746ca4e2238552b233ad26cbce455c5f8747cf15",
+  "restoredArtifactSha256": "5f5d839aec527ab5f0826d88746ca4e2238552b233ad26cbce455c5f8747cf15",
+  "mutations": [
+    {
+      "name": "any innocent subscriber wins",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "040296f0d18935eb098b3dda8d3e7251496a1f96d60d3bd00e32354bf85f922b",
+      "failedTest": "wins only when the tracer names the target"
+    },
+    {
+      "name": "every subscriber outside the box counts as the target",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "4c2e979115a4970679fbeafe954efe41dc5be00f0cb3f27302167650f660d8cf",
+      "failedTest": "wins only when the tracer names the target"
+    },
+    {
+      "name": "the lower traitor is not counted as a key set of the box",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "9a445a6ed47bb7251431ac1f66268e19517ece51ba3af117c31c85f20332d59d",
+      "failedTest": "wins only when the tracer names the target"
+    },
+    {
+      "name": "the named subscriber is counted from 0",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "e75278f1b76fc5b6916e6f31cf13bcfdafe6242e8525c68ebb0fc275503158a3",
+      "failedTest": "runs the lab tracer to the hand-calculated probes and names"
+    },
+    {
+      "name": "True and False are swapped",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "1fdfd28fee6b8f1351aa90c6c796f3faaa5be41ad02ac4ec68356dd2f72e62ee",
+      "failedTest": "runs the lab tracer to the hand-calculated probes and names"
+    },
+    {
+      "name": "the list is read from its end",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "bad0024a502533a4308caa641bfca556fe324bfe4c229c06a2ab4f568ece96ef",
+      "failedTest": "runs the lab tracer to the hand-calculated probes and names"
+    },
+    {
+      "name": "a box out of answers stays silent",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "017940dad57e46f846ac3e5344d347aaa32ae6f6d5b38d1d6035b50019730d3b",
+      "failedTest": "runs the lab tracer to the hand-calculated probes and names"
+    },
+    {
+      "name": "the box always decrypts what it can and ignores the list",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "760a8d349421041ba17d996a716952632468f9a722e4aa32618b42b6e303e8f9",
+      "failedTest": "is won by acting like the target in fresh games, and lost by a box that answers every probe"
+    },
+    {
+      "name": "the box holds the higher traitor’s keys twice",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "0d6e3295c52052ff7046c922a93cb32a068e6072679988055ae17aa457ff9d71",
+      "failedTest": "runs the lab tracer to the hand-calculated probes and names"
+    },
+    {
+      "name": "every answer in the list counts as used",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "6654a26b3a3b60bb5fa5ddfe2f0e196965f6652b8e741015e24cac3761fbdf4e",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the named credential is not revoked afterwards",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "f54577886ae2d35a1a2097aecf4ff54504c96a9eb9fc2169ab13148f9f86667e",
+      "failedTest": "records the probes, the answers and the result of the game"
+    },
+    {
+      "name": "every game has the same master key",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "38b7a98871759a8e7c381a4651b940dfb2337a8394d9f4fde9a68bf24aa62350",
+      "failedTest": "draws a new master key, target and traitors for every game, within the limits"
+    },
+    {
+      "name": "the target is never #15",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "cedcffbf776fde84e7bea95f668f5881638c0ce204d2af80023b504ca7799589",
+      "failedTest": "draws a new master key, target and traitors for every game, within the limits"
+    },
+    {
+      "name": "the target can be #1, with no subscriber below it",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "42715c785190513629fa4c060c6a082abff7367d4799cde13f98de7bdc4b88d5",
+      "failedTest": "draws a new master key, target and traitors for every game, within the limits"
+    },
+    {
+      "name": "the lower traitor is always #1",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "a64da0ed8015daef44689b83817ba9fc934edae7636a5b2baca974f58d24fd9c",
+      "failedTest": "draws a new master key, target and traitors for every game, within the limits"
+    },
+    {
+      "name": "the higher traitor is always #16",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "a8373799ec2d086f0fa6bbec2c5341f0b606da25db491bb6613d8e255552355c",
+      "failedTest": "draws a new master key, target and traitors for every game, within the limits"
+    },
+    {
+      "name": "a probe on the way to the target can lie above the higher traitor",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "ae64679a7ecb46356e5f4e1655e22dd922bb4317a97cd47dd730df0bb4a933e3",
+      "failedTest": "keeps the traitors around the target so that every probe on the way to it is detected"
+    },
+    {
+      "name": "a probe on the way to the target can lie below the lower traitor",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "7ff98524a876c0e49a57dade51c8e316ba7dbfcd8e47e0dad61641490ff80e7c",
+      "failedTest": "keeps the traitors around the target so that every probe on the way to it is detected"
+    },
+    {
+      "name": "the traitors are disclosed higher first",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "965af9aba57ed1ef26c0302cea8197a55ceb05d071550df73f9014a5e77055cc",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "the target is withheld",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "2fa9640db2dc3a768053074f8334792bcd682b6474c3df06e4683c50a62ae9c1",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "the number of subscribers is wrong",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "7851b8d7fa3d7f66d87b6d17f948f0a170261975e490bb59a5657b79854b44a1",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "info() refuses an empty list",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "0f1e2a23b5add7025af33d816df931975fe1b76ef8113f1736745e8e9a5acab6",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "47e65170043f88a7b9543bb294415d0929aa905a53e6fa023b4a491ec9931fe1",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "the free-call limit is not enforced",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "c8fedf15526e31414197de78b683b11f632fa7fda3d26c5fc8c9f6b9272a905c",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "one look more than the page says",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "cfa1b2e038022d26ec2d02d7aaeb6eada0cf359cec1579abedb80105070f502d",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "the look limit is not enforced",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "35b9ddeae64153307e00a542937cdcdcf8a8652cd68788f71bd069dc22b65403",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "4b2d0690e028cc54b96f010ed17f39f1c2ab54285cbfb157aa2c4ec50743bd8c",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "look swaps opens and dud",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "da33b3ed88e1b01ca18bf49b88aaca7072a5f15730c0e148dbf9fbf9ea68367b",
+      "failedTest": "shows through the box’s eyes which probes it detects"
+    },
+    {
+      "name": "look always reports a detected probe",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "1f05d14949710192dc00a232280c947d566faec31384874a7dbf23bfc0922362",
+      "failedTest": "shows through the box’s eyes which probes it detects"
+    },
+    {
+      "name": "look shows the next probe",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "41c9b4952d141a1b39f562c78d085d914e6e2602d78c35bdac4f47b9afcc4d3d",
+      "failedTest": "shows through the box’s eyes which probes it detects"
+    },
+    {
+      "name": "look accepts probe 17",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "de7e42cbb04b87a76ac888cadddb256a8f163982b725b2cb3782d1341509a749",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "look accepts probe -1",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "9a3f48044b0f2aac70b3e472bafb55bd0231ef61ad29bab3d4c1635e0f1e3220",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "look accepts a fraction",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "f970a0a2a3ce748b583e8f2daf19d3765ad59bbc30915a8c5cee294565f03f7f",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "seven answers are allowed",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "2b3095cfdf05f9f0181a0627aaa7c2a7c5a639b2d89e6caa98cbcf0baf7f5c85",
+      "failedTest": "pins the limits and discloses the traitors, the target and nothing else"
+    },
+    {
+      "name": "the answer limit is one too strict",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "55cbcbe67096a7a27a5449fb39846ea8a99c513bebc7edc07f2cb9a82c8576b5",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "numbers count as answers",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "c4b9711617aca189ea80af723ee0d028ca56cf447307a336e905280963a4f2a2",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "bytes get the message for other types",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "2abe95debd66b75d9e4d1fc2ca8ebcec046514d79afe0752d2e6462b27dd8b32",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a dictionary passes as a list",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "640ffccaaad70b387f22d9d3cbc2c408c7ad5645cd2534134e915b07fc35c029",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the two ways to lose are swapped",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "5882f7cf61027e1d3d6c45a5fd2b9a517238a03f36d18d88a8052bd03bb37e9c",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record leaves out the answers",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "7dc3965fc56ae8f2dc2c0324a58090ec4750baac0f0cf2f412fed53eb2add85f",
+      "failedTest": "records the probes, the answers and the result of the game"
+    },
+    {
+      "name": "the record names the target",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "9c30a90d7076a44198b4ae499bfa554869b543ef1b83164fd7e1f0787ceea5fa",
+      "failedTest": "records the probes, the answers and the result of the game"
+    },
+    {
+      "name": "the record counts the answers used as the detected probes",
+      "file": "src/challenge/frame-innocent.ts",
+      "artifactSha256": "afbe7b34de73b817b3ba1f665b882c4871a7c3b9fde56bdad1b9e90289a95228",
+      "failedTest": "records the probes, the answers and the result of the game"
+    }
+  ],
+  "allKilled": true
+}

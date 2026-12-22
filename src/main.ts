@@ -1,4 +1,5 @@
 import './style.css'
+import { watchChallenge } from './challenge-link'
 import { initLab } from './ui/lab'
 import { initNaivePanel } from './ui/naive'
 import { initCoverPanel } from './ui/cover'
@@ -11,6 +12,8 @@ async function main(): Promise<void> {
   await initCoverPanel(lab, document.getElementById('cover-app')!)
   await initTracePanel(lab, document.getElementById('trace-app')!)
   await initCollusionPanel(lab, document.getElementById('collusion-app')!)
+  // After the exhibits, so that a Challenge link scrolls on a page that has its final height.
+  watchChallenge(document.getElementById('challenge')!)
 }
 
 void main()

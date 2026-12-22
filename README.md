@@ -38,6 +38,10 @@ traces *keys*, not media: a pirate who re-streams decrypted content is outside t
 power. **Not production crypto — a teaching demo** (16 subscribers instead of millions; the
 "pirate decoder" is a transparent software box you assemble from real subscriber keys).
 
+After the four exhibits, the page has a **Python Challenge**: you write the answers of a
+two-traitor pirate box yourself and measure how often they make the lab's tracer name an innocent
+subscriber that the game chose.
+
 ## Exhibits
 
 1. **The naive corner** — both baselines with real key wraps: one shared group key (1-entry
@@ -76,10 +80,48 @@ power. **Not production crypto — a teaching demo** (16 subscribers instead of 
    strategy, a candidate can fall outside the credentials configured in the fixture. The histogram
    cannot establish who copied or used a key. The page explains the limits of the classroom
    tracer and the conditions of the full NNL procedure.
+5. **Challenge** — write the box's answers in Python, in the page or with the take-home kit,
+   so that the tracer names the game's innocent target. See
+   [Challenge: frame an innocent subscriber](#challenge-frame-an-innocent-subscriber).
 
 Plus context panels: the licensed-database framing (per-institution keys, lapsed
 subscriptions, leaked proxy credentials — same math), and AACS on Blu-ray (subset difference
 in the Media Key Block, the 2007 processing-key leak, what revocation could and could not do).
+
+## Challenge: frame an innocent subscriber
+
+After Exhibit 4 the page offers one exercise (Build, Advanced) in student-written Python. Every
+game makes a new master key and new keys for all 16 subscribers, picks a new **target** from #2
+to #15 and two new **traitors**, one numbered below and one above the target. The pirate box
+holds the two traitors' real key rings.
+
+- **The program receives** `oracle.info()` — `{"subscribers": 16, "traitors": [low, high],
+  "target": t}`, free, up to 8 calls — and `oracle.look(b)` for b from 0 to 16, up to 17 calls:
+  what the box sees on probe b (`"lower"` and `"higher"` are `"opens"` or `"dud"`, and
+  `"detected"` is true when its two entries disagree). Looking does not change the trace.
+- **It returns** `def build_input(oracle) -> list[bool]`: at most 6 answers, one for each probe
+  that the box detects, in the order in which the tracer sends them. `True` decrypts, `False`
+  stays silent; when the list runs out, the box decrypts.
+- **The judge** is the lab's own code: `traceTraitor` runs once with the `evasive` strategy, and
+  `pirateDecode` reads the list in place of its coin. The game is won when the tracer names the
+  target. Naming one of the traitors, or another innocent subscriber, loses. Afterwards the
+  named credential is revoked and a new subset-difference broadcast is made, and the record says
+  how many of the box's key sets still open it.
+- **Predicted results.** The worked solution follows the tracer's public binary search and
+  answers each detected probe b with `b < target`, as subscriber #target would: 100% of games.
+  The traitors are drawn so that the box detects all 4 probes on the way to the target, so a list
+  of random answers wins 1 game in 16 and the best fixed list 1 in 14. The starter's empty list
+  and the control that decrypts every detected probe both behave like the higher traitor alone
+  and win 0%. A box with one key set never detects a probe and is always traced to that key set.
+- **Take-home kit**: `python/` (also served as `traitor-trace-python-kit.zip`) has the starter, the
+  solution, a separate Python version of the game (`oracle.py`, with a small AES-256-GCM in
+  `labkit/aes_gcm.py` checked against the GCM specification's test cases) and `run_game.py`.
+  `python/fixtures/frame-innocent.json` holds values made with the `cryptography` package,
+  OpenSSL and a hand calculation; the TypeScript tests and the kit tests both reproduce them.
+
+This shows a limit of the lab's simple tracer, which sends one probe per boundary. The tracing
+procedure of Naor, Naor and Lotspiech repeats its probes and works with decryption
+probabilities; the game does not test it. A trace names a credential, not a person.
 
 ## When to Use It
 
@@ -135,11 +177,12 @@ conditional access and licensed-content distribution generally.
 ```bash
 npm ci
 npm run dev            # Vite dev server
-npm test               # 50 Vitest unit tests, incl. 10 spec KATs
-npm run test:coverage  # same, with v8 coverage thresholds on src/core
+npm test               # 13 Python kit tests, then 75 Vitest unit tests (incl. 10 spec KATs)
+npm run test:coverage  # the Vitest tests, with v8 coverage thresholds on src/core
 npm run build          # typecheck + production build
 npm run test:a11y      # behavior specs + axe WCAG 2.1 A/AA, both themes (port 4673)
 npm run check:budget   # gzip bundle-size budget against dist/
+npm run test:challenge-mutations  # 42 deliberate mistakes in the Challenge game, each must be caught
 ```
 
 Set `ALL_BROWSERS=1` to add Firefox and WebKit to the Playwright run (CI always does).
@@ -155,7 +198,8 @@ See `CONTRIBUTING.md`, `DESIGN.md` (paper-to-code map + invariants), and `SECURI
 
 ## Build & Verify
 
-- **50 unit tests** (Vitest, colocated in `src/core/*.test.ts`), including **10 spec KATs**:
+- **75 unit tests** (Vitest): 57 colocated in `src/core/*.test.ts`, including **10 spec KATs**,
+  6 in `src/ui/`, and 12 for the Challenge game in `src/challenge/frame-innocent.test.ts`. The spec KATs are
   RFC 5869 HKDF-SHA-256 cases 1–3, RFC 4231 HMAC-SHA-256 cases 1–2, FIPS 180 SHA-256, and
   NIST AES-256-GCM test cases 13–16 (`src/core/kats.test.ts`).
 - Scheme tests cover: cover-partition correctness for both methods (all singletons, all 120
@@ -163,6 +207,10 @@ See `CONTRIBUTING.md`, `DESIGN.md` (paper-to-code map + invariants), and `SECURI
   non-member derivation, broadcast round-trips, revoked-key pooling, exact single-traitor
   tracing for all 16 subscribers, coalition tracing, trace-and-revoke, and a passing test that
   the evasive-coalition flaw **does** frame an innocent (the deliberately-exhibited failure).
+- **The Challenge** has its own checks: 13 Python kit tests (`npm run test:python`), the browser
+  spec `e2e/challenge.spec.ts`, two Challenge states in the accessibility gate, and
+  `npm run test:challenge-mutations`, which makes 42 deliberate mistakes in the game, one at a
+  time, and requires the named test to fail for each.
 - **Coverage thresholds** are enforced on the crypto core (`npm run test:coverage`, v8
   provider: ≥90% statements/functions/lines, ≥85% branches on `src/core`).
 - **Browser behavior is regression-tested**, not just scanned: `e2e/behavior.spec.ts` asserts
@@ -179,7 +227,9 @@ Everything is interactive-speed in the browser: a full broadcast plus sixteen de
 attempts is ~40 AES-GCM operations, and the 25-trace collusion run is a few thousand WebCrypto
 calls (a second or two). Key setup derives all sixteen key rings from one 32-byte seed at page
 load. These claims are kept true by CI: a gzip bundle-size budget (`npm run check:budget`)
-fails the build if the demo bloats.
+fails the build if the demo bloats. The Challenge panel and the Python loader are fetched
+later — the panel when its section comes near the screen or a Challenge link is opened, the
+loader on the first Run — and each has its own limit in the same check.
 
 ---
 

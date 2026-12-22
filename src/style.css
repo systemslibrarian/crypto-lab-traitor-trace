@@ -751,6 +751,68 @@ fieldset legend {
   }
 }
 
+/* ============ Student Challenge (the shared panel brings its own stylesheet) ============ */
+/* --accent is the dark brand blue of the shared top bar, 2.9:1 on the panels. The shared
+   stylesheet draws the callout, its link and the panel's two badges with var(--accent), so
+   both places read the accent-tinted TEXT colour instead. */
+.challenge-callout,
+#challenge {
+  --accent: var(--accent-strong);
+}
+#app > .challenge-callout {
+  margin: 0 0 1.1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--accent) 8%, var(--bg-panel));
+}
+#app > .challenge-callout a {
+  font-weight: 700;
+}
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent-strong);
+  --student-accent-hover: var(--accent-strong);
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg-inset);
+  --student-bg-raised: var(--bg-panel);
+  --student-surface: var(--bg-panel);
+  --student-surface-2: var(--bg-inset);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--chip-bg);
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in oklab, var(--ok) 12%, var(--bg-panel));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn);
+  --student-warning-bg: color-mix(in oklab, var(--warn) 10%, var(--bg-panel));
+  --student-alarm: var(--danger);
+  --student-alarm-bg: color-mix(in oklab, var(--danger) 12%, var(--bg-panel));
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --student-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* The same width and spacing as the exhibits inside #app. */
+  --page-pad: clamp(0.8rem, 3vw, 1.6rem);
+  width: calc(min(100%, 68rem) - 2 * var(--page-pad));
+  margin: 1.1rem auto;
+  padding: 1rem 1.15rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  /* html already keeps 5rem clear for the sticky top bar; this adds a little air. */
+  scroll-margin-top: 1rem;
+}
+/* Many code fonts draw -> and == as one sign that nobody can type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {
   width: calc(100% - 2rem);

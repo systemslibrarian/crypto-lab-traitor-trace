@@ -233,7 +233,11 @@ export async function boot(page: Page, theme: 'dark' | 'light', viewport: { widt
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // Not in the Challenge's sandboxed Python frame, which has no localStorage and would throw.
+  await page.addInitScript((t) => {
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   await page.setViewportSize(viewport);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
@@ -1299,4 +1303,19 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // Everything the page can render has now been rendered.
   await openAllDisclosures(page, false);
   await scanAt('the finished page with every disclosure open');
+
+  // The Python Challenge, which arrives late: every folded part open, once with a finished
+  // batch and once with a run that stopped on an error. Neither program prints anything.
+  await page.locator('.challenge-callout a').click();
+  await expect(page.locator('#student-code')).toBeVisible({ timeout: 60_000 });
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('the Challenge after a finished batch');
+  await page.locator('#student-code').fill('def build_input(oracle) -> list[bool]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('the Challenge stopped by an error');
 }

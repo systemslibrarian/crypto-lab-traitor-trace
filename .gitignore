@@ -11,3 +11,4 @@ blob-report/
 chat*.md
 gem.md
 .DS_Store
+__pycache__/

@@ -1,0 +1,114 @@
+{
+  "source": "RFC 5869 Appendix A.1; The Galois/Counter Mode of Operation (GCM), McGrew and Viega, test cases 14 and 15; leaf keys, probe entry and body made with the lab's documented derivation (HKDF-SHA-256, no salt, info crypto-lab-traitor-trace/cs-node/<node>, leaf node 15 + subscriber number) and AES-256-GCM; traces by an exact hand calculation of the binary search that the lab describes",
+  "computed_with": "Python 3.13.18 with the cryptography package (HKDF, AESGCM), OpenSSL 3.0.13 `openssl kdf` as a second check of every leaf key, and a short hand-written search in the scratch folder; not the lab's code and not the kit's code",
+  "rfc5869_case1": {
+    "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+    "salt": "000102030405060708090a0b0c",
+    "info": "f0f1f2f3f4f5f6f7f8f9",
+    "length": 42,
+    "okm": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+  },
+  "gcm_test_cases": {
+    "14": {
+      "key": "0000000000000000000000000000000000000000000000000000000000000000",
+      "iv": "000000000000000000000000",
+      "plaintext": "00000000000000000000000000000000",
+      "ciphertext": "cea7403d4d606b6e074ec5d3baf39d18",
+      "tag": "d0d1c8a799996bf0265b98b5d48ab919"
+    },
+    "15": {
+      "key": "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308",
+      "iv": "cafebabefacedbaddecaf888",
+      "plaintext": "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255",
+      "ciphertext": "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662898015ad",
+      "tag": "b094dac5d93471bdec1a502270e3cc6c"
+    }
+  },
+  "master": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "leaf_keys": {
+    "1": "796b8c3b9533e3af5fc9479008dbc35fd1895c9b1e9b1c77f9b616c7098cafaf",
+    "4": "93d877d080e3c4d0c271576dcc9a804a079615f85c648ff31017e6318b899d9e",
+    "9": "488eeecfb5399bf53973c56c36298e91116222cb578dfabf5ad557f64b27c93f",
+    "13": "edba6e8947e925d26677f2c44a7e4dc45749d45399aacc7d31329f888b9ace4b",
+    "16": "2b3c9f98c3a2f24fa233b62a5fc48920377dba8cd374f0dc8b551d8d166ef69e"
+  },
+  "probe_entry": {
+    "subscriber": 9,
+    "iv": "000102030405060708090a0b",
+    "session_key": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+    "sealed": "a7037e9709faed3eebfd1eb941c9ef5790d4d9642d248df9e72ad7a9f9abe0cbd825434d23b54282e88b3355afc256c5",
+    "body_iv": "0b0a09080706050403020100",
+    "body": "3572d375bd6e773ca91ec20a6e6a9500c6b8907161f9852b454af701cb2fb1f1",
+    "message": "probe boundary=8"
+  },
+  "target_limits": {
+    "2": [
+      1,
+      9
+    ],
+    "3": [
+      2,
+      9
+    ],
+    "4": [
+      2,
+      9
+    ],
+    "5": [
+      4,
+      9
+    ],
+    "6": [
+      4,
+      9
+    ],
+    "7": [
+      4,
+      9
+    ],
+    "8": [
+      4,
+      9
+    ],
+    "9": [
+      8,
+      13
+    ],
+    "10": [
+      8,
+      13
+    ],
+    "11": [
+      8,
+      13
+    ],
+    "12": [
+      8,
+      13
+    ],
+    "13": [
+      8,
+      15
+    ],
+    "14": [
+      8,
+      15
+    ],
+    "15": [
+      8,
+      16
+    ]
+  },
+  "traces": [
+    {"traitors": [4, 13], "target": 11, "answers": [true, false, true, false], "probes": [[0, true], [16, false], [8, true], [12, false], [10, true], [11, false]], "detected": 4, "named": 11, "why": "the lab's own test: coins 0,1,0,1 frame #11"},
+    {"traitors": [4, 13], "target": 9, "answers": [true, false, false, false], "probes": [[0, true], [16, false], [8, true], [12, false], [10, false], [9, false]], "detected": 4, "named": 9, "why": "act like #9"},
+    {"traitors": [1, 9], "target": 2, "answers": [false, false, false, true], "probes": [[0, true], [16, false], [8, false], [4, false], [2, false], [1, true]], "detected": 4, "named": 2, "why": "the smallest target"},
+    {"traitors": [8, 16], "target": 15, "answers": [true, true, true, false], "probes": [[0, true], [16, false], [8, true], [12, true], [14, true], [15, false]], "detected": 4, "named": 15, "why": "the largest target"},
+    {"traitors": [3, 16], "target": 6, "answers": [false, true, false, true], "probes": [[0, true], [16, false], [8, false], [4, true], [6, false], [5, true]], "detected": 4, "named": 6, "why": "act like #6"},
+    {"traitors": [4, 13], "target": 9, "answers": [], "probes": [[0, true], [16, false], [8, true], [12, true], [14, false], [13, false]], "detected": 2, "named": 13, "why": "an empty list: the box decrypts every probe it can"},
+    {"traitors": [4, 13], "target": 9, "answers": [true, true, true, true, true, true], "probes": [[0, true], [16, false], [8, true], [12, true], [14, false], [13, false]], "detected": 2, "named": 13, "why": "always decrypt: the same as #13 alone"},
+    {"traitors": [4, 13], "target": 9, "answers": [false, false, false, false, false, false], "probes": [[0, true], [16, false], [8, false], [4, false], [2, true], [3, true]], "detected": 2, "named": 4, "why": "always silent: the same as #4 alone"},
+    {"traitors": [4, 13], "target": 9, "answers": [false, true, true, true], "probes": [[0, true], [16, false], [8, false], [4, true], [6, true], [7, true]], "detected": 4, "named": 8, "why": "frames #8, another innocent"},
+    {"traitors": [2, 6], "target": 4, "answers": [false, true, true], "probes": [[0, true], [16, false], [8, false], [4, false], [2, true], [3, true]], "detected": 3, "named": 4, "why": "a narrow coalition outside the game's draw: probe 8 is not detected"}
+  ]
+}
