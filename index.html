@@ -339,21 +339,35 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original subset-cover paper.</strong> Dalit Naor, Moni Naor, Jeff Lotspiech. Revocation and Tracing Schemes for Stateless Receivers. Advances in Cryptology – CRYPTO 2001, pp. 41–62, 2001. <a href="https://doi.org/10.1007/3-540-44647-8_3" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44647-8_3</a>. Defines the subset-cover framework for stateless receivers and its two binary-tree methods, Complete Subtree and Subset Difference, which Exhibit 2 computes, and a tracing procedure of which the tracer in Exhibits 3 and 4 is a simplified form.</li>
+      <li><strong>Original traitor-tracing paper.</strong> Benny Chor, Amos Fiat, Moni Naor. Tracing Traitors. Advances in Cryptology – CRYPTO 1994, pp. 257–270, 1994. <a href="https://doi.org/10.1007/3-540-48658-5_25" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-48658-5_25</a>. Introduces traitor tracing with pay television as the motivating case: when a pirate decoder is found, reveal the source of its decryption keys, the question Exhibit 3 asks of the box you build.</li>
+      <li><strong>Self-protecting pirate decoders.</strong> Aggelos Kiayias, Moti Yung. Self Protecting Pirates and Black-Box Traitor Tracing. Advances in Cryptology – CRYPTO 2001, pp. 63–79, 2001. <a href="https://doi.org/10.1007/3-540-44647-8_4" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44647-8_4</a>. Models a pirate decoder that protects itself against black-box tracing and gives a condition a scheme must meet to trace such boxes, the kind of probe-detecting box that Exhibit 4 runs and that the Challenge asks you to program.</li>
+      <li><strong>Pirate evolution attack on subset-cover schemes.</strong> Aggelos Kiayias, Serdar Pehlivanoglu. Pirate Evolution: How to Make the Most of Your Traitor Keys. Advances in Cryptology – CRYPTO 2007, pp. 448–465, 2007. <a href="https://doi.org/10.1007/978-3-540-74143-5_25" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-74143-5_25</a>. Shows how a pirate holding a few traitor keys can build a series of decoders from parts of those keys, so that a new decoder appears after each round of trace-and-revoke; read it after the trace-and-revoke step of Exhibit 3.</li>
+      <li><strong>Pirates 2.0 attack.</strong> Olivier Billet, Duong Hieu Phan. Traitors Collaborating in Public: Pirates 2.0. Advances in Cryptology – EUROCRYPT 2009, pp. 189–205, 2009. <a href="https://doi.org/10.1007/978-3-642-01001-9_11" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-01001-9_11</a>. Shows that traitors who each publish only a small part of their secret keys can stay anonymous, so the coalition behind a pirate decoder can grow beyond the size the classical tracing model assumes; compare the pooled keys of Exhibit 4.</li>
       <li><strong>AES component.</strong> National Institute of Standards and Technology (US). Advanced Encryption Standard (AES). FIPS 197, updated 2023. <a href="https://doi.org/10.6028/NIST.FIPS.197-upd1" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.197-upd1</a>. The defining AES construction specification for the component named in the lab.</li>
       <li><strong>HKDF component.</strong> Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. <a href="https://doi.org/10.17487/RFC5869" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5869</a>. The extract-and-expand key-derivation specification.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-mls-group/">MLS Group</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">Envelope KMS</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-attribute-gate/">Attribute Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-tesla-broadcast/">TESLA Broadcast</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-dvd-scramble/">DVD Scramble</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
-      <p>
-        Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-mls-group/">crypto-lab-mls-group</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-envelope-kms/">crypto-lab-envelope-kms</a>
-      </p>
       <p>
         So whether you eat or drink or whatever you do, do it all for the glory of God. — 1
         Corinthians 10:31

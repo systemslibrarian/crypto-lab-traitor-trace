@@ -38,6 +38,88 @@
       "officialSource": "https://www.rfc-editor.org/info/rfc5869",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869",
       "note": null
+    },
+    {
+      "catalogId": "EP2001-0059",
+      "doi": "10.1007/3-540-44647-8_3",
+      "title": "Revocation and Tracing Schemes for Stateless Receivers",
+      "authors": [
+        "Dalit Naor",
+        "Moni Naor",
+        "Jeff Lotspiech"
+      ],
+      "year": 2001,
+      "venue": "Advances in Cryptology — CRYPTO 2001",
+      "publisher": "Springer",
+      "pages": "41-62",
+      "citation": "Dalit Naor, Moni Naor, Jeff Lotspiech. Revocation and Tracing Schemes for Stateless Receivers. Advances in Cryptology – CRYPTO 2001, pp. 41–62, 2001.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44647-8_3"
+    },
+    {
+      "catalogId": "CL17172",
+      "doi": "10.1007/3-540-48658-5_25",
+      "title": "Tracing Traitors",
+      "authors": [
+        "Benny Chor",
+        "Amos Fiat",
+        "Moni Naor"
+      ],
+      "year": 1994,
+      "venue": "Advances in Cryptology — CRYPTO 1994",
+      "publisher": "Springer",
+      "pages": "257-270",
+      "citation": "Benny Chor, Amos Fiat, Moni Naor. Tracing Traitors. Advances in Cryptology – CRYPTO 1994, pp. 257–270, 1994.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-48658-5_25"
+    },
+    {
+      "catalogId": "CL14659",
+      "doi": "10.1007/3-540-44647-8_4",
+      "title": "Self Protecting Pirates and Black-Box Traitor Tracing",
+      "authors": [
+        "Aggelos Kiayias",
+        "Moti Yung"
+      ],
+      "year": 2001,
+      "venue": "Advances in Cryptology — CRYPTO 2001",
+      "publisher": "Springer",
+      "pages": "63-79",
+      "citation": "Aggelos Kiayias, Moti Yung. Self Protecting Pirates and Black-Box Traitor Tracing. Advances in Cryptology – CRYPTO 2001, pp. 63–79, 2001.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44647-8_4"
+    },
+    {
+      "catalogId": "CL14256",
+      "doi": "10.1007/978-3-540-74143-5_25",
+      "title": "Pirate Evolution: How to Make the Most of Your Traitor Keys",
+      "authors": [
+        "Aggelos Kiayias",
+        "Serdar Pehlivanoglu"
+      ],
+      "year": 2007,
+      "venue": "Advances in Cryptology — CRYPTO 2007",
+      "publisher": "Springer",
+      "pages": "448-465",
+      "citation": "Aggelos Kiayias, Serdar Pehlivanoglu. Pirate Evolution: How to Make the Most of Your Traitor Keys. Advances in Cryptology – CRYPTO 2007, pp. 448–465, 2007.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-74143-5_25"
+    },
+    {
+      "catalogId": "CL15484",
+      "doi": "10.1007/978-3-642-01001-9_11",
+      "title": "Traitors Collaborating in Public: Pirates 2.0",
+      "authors": [
+        "Olivier Billet",
+        "Duong Hieu Phan"
+      ],
+      "year": 2009,
+      "venue": "Advances in Cryptology — EUROCRYPT 2009",
+      "publisher": "Springer",
+      "pages": "189-205",
+      "citation": "Olivier Billet, Duong Hieu Phan. Traitors Collaborating in Public: Pirates 2.0. Advances in Cryptology – EUROCRYPT 2009, pp. 189–205, 2009.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-01001-9_11"
     }
   ]
 }

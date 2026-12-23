@@ -188,14 +188,6 @@ npm run test:challenge-mutations  # 42 deliberate mistakes in the Challenge game
 Set `ALL_BROWSERS=1` to add Firefox and WebKit to the Playwright run (CI always does).
 See `CONTRIBUTING.md`, `DESIGN.md` (paper-to-code map + invariants), and `SECURITY.md`.
 
-## Related Demos
-
-- [crypto-lab-mls-group](https://systemslibrarian.github.io/crypto-lab-mls-group/) — MLS/TreeKEM:
-  forward secrecy via *interactive* group key agreement, where broadcast encryption is
-  stateless and one-way.
-- [crypto-lab-envelope-kms](https://systemslibrarian.github.io/crypto-lab-envelope-kms/) —
-  envelope encryption and key management.
-
 ## Build & Verify
 
 - **75 unit tests** (Vitest): 57 colocated in `src/core/*.test.ts`, including **10 spec KATs**,
@@ -241,9 +233,28 @@ loader on the first Run — and each has its own limit in the same check.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original subset-cover paper.** Dalit Naor, Moni Naor, Jeff Lotspiech. Revocation and Tracing Schemes for Stateless Receivers. Advances in Cryptology – CRYPTO 2001, pp. 41–62, 2001. [doi:10.1007/3-540-44647-8_3](https://doi.org/10.1007/3-540-44647-8_3). Defines the subset-cover framework for stateless receivers and its two binary-tree methods, Complete Subtree and Subset Difference, which Exhibit 2 computes, and a tracing procedure of which the tracer in Exhibits 3 and 4 is a simplified form.
+- **Original traitor-tracing paper.** Benny Chor, Amos Fiat, Moni Naor. Tracing Traitors. Advances in Cryptology – CRYPTO 1994, pp. 257–270, 1994. [doi:10.1007/3-540-48658-5_25](https://doi.org/10.1007/3-540-48658-5_25). Introduces traitor tracing with pay television as the motivating case: when a pirate decoder is found, reveal the source of its decryption keys, the question Exhibit 3 asks of the box you build.
+- **Self-protecting pirate decoders.** Aggelos Kiayias, Moti Yung. Self Protecting Pirates and Black-Box Traitor Tracing. Advances in Cryptology – CRYPTO 2001, pp. 63–79, 2001. [doi:10.1007/3-540-44647-8_4](https://doi.org/10.1007/3-540-44647-8_4). Models a pirate decoder that protects itself against black-box tracing and gives a condition a scheme must meet to trace such boxes, the kind of probe-detecting box that Exhibit 4 runs and that the Challenge asks you to program.
+- **Pirate evolution attack on subset-cover schemes.** Aggelos Kiayias, Serdar Pehlivanoglu. Pirate Evolution: How to Make the Most of Your Traitor Keys. Advances in Cryptology – CRYPTO 2007, pp. 448–465, 2007. [doi:10.1007/978-3-540-74143-5_25](https://doi.org/10.1007/978-3-540-74143-5_25). Shows how a pirate holding a few traitor keys can build a series of decoders from parts of those keys, so that a new decoder appears after each round of trace-and-revoke; read it after the trace-and-revoke step of Exhibit 3.
+- **Pirates 2.0 attack.** Olivier Billet, Duong Hieu Phan. Traitors Collaborating in Public: Pirates 2.0. Advances in Cryptology – EUROCRYPT 2009, pp. 189–205, 2009. [doi:10.1007/978-3-642-01001-9_11](https://doi.org/10.1007/978-3-642-01001-9_11). Shows that traitors who each publish only a small part of their secret keys can stay anonymous, so the coalition behind a pirate decoder can grow beyond the size the classical tracing model assumes; compare the pooled keys of Exhibit 4.
 - **AES component.** National Institute of Standards and Technology (US). Advanced Encryption Standard (AES). FIPS 197, updated 2023. [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). The defining AES construction specification for the component named in the lab.
 - **HKDF component.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand key-derivation specification.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [MLS Group](https://systemslibrarian.github.io/crypto-lab-mls-group/)
+- [Envelope KMS](https://systemslibrarian.github.io/crypto-lab-envelope-kms/)
+- [Attribute Gate](https://systemslibrarian.github.io/crypto-lab-attribute-gate/)
+- [TESLA Broadcast](https://systemslibrarian.github.io/crypto-lab-tesla-broadcast/)
+- [DVD Scramble](https://systemslibrarian.github.io/crypto-lab-dvd-scramble/)
+
+<!-- END GENERATED RELATED DEMOS -->

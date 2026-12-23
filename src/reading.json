@@ -1,5 +1,45 @@
 [
   {
+    "label": "Original subset-cover paper",
+    "citation": "Dalit Naor, Moni Naor, Jeff Lotspiech. Revocation and Tracing Schemes for Stateless Receivers. Advances in Cryptology – CRYPTO 2001, pp. 41–62, 2001.",
+    "doi": "10.1007/3-540-44647-8_3",
+    "catalogId": "EP2001-0059",
+    "checkedUtc": "2026-12-23",
+    "note": "Defines the subset-cover framework for stateless receivers and its two binary-tree methods, Complete Subtree and Subset Difference, which Exhibit 2 computes, and a tracing procedure of which the tracer in Exhibits 3 and 4 is a simplified form."
+  },
+  {
+    "label": "Original traitor-tracing paper",
+    "citation": "Benny Chor, Amos Fiat, Moni Naor. Tracing Traitors. Advances in Cryptology – CRYPTO 1994, pp. 257–270, 1994.",
+    "doi": "10.1007/3-540-48658-5_25",
+    "catalogId": "CL17172",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces traitor tracing with pay television as the motivating case: when a pirate decoder is found, reveal the source of its decryption keys, the question Exhibit 3 asks of the box you build."
+  },
+  {
+    "label": "Self-protecting pirate decoders",
+    "citation": "Aggelos Kiayias, Moti Yung. Self Protecting Pirates and Black-Box Traitor Tracing. Advances in Cryptology – CRYPTO 2001, pp. 63–79, 2001.",
+    "doi": "10.1007/3-540-44647-8_4",
+    "catalogId": "CL14659",
+    "checkedUtc": "2026-12-23",
+    "note": "Models a pirate decoder that protects itself against black-box tracing and gives a condition a scheme must meet to trace such boxes, the kind of probe-detecting box that Exhibit 4 runs and that the Challenge asks you to program."
+  },
+  {
+    "label": "Pirate evolution attack on subset-cover schemes",
+    "citation": "Aggelos Kiayias, Serdar Pehlivanoglu. Pirate Evolution: How to Make the Most of Your Traitor Keys. Advances in Cryptology – CRYPTO 2007, pp. 448–465, 2007.",
+    "doi": "10.1007/978-3-540-74143-5_25",
+    "catalogId": "CL14256",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows how a pirate holding a few traitor keys can build a series of decoders from parts of those keys, so that a new decoder appears after each round of trace-and-revoke; read it after the trace-and-revoke step of Exhibit 3."
+  },
+  {
+    "label": "Pirates 2.0 attack",
+    "citation": "Olivier Billet, Duong Hieu Phan. Traitors Collaborating in Public: Pirates 2.0. Advances in Cryptology – EUROCRYPT 2009, pp. 189–205, 2009.",
+    "doi": "10.1007/978-3-642-01001-9_11",
+    "catalogId": "CL15484",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that traitors who each publish only a small part of their secret keys can stay anonymous, so the coalition behind a pirate decoder can grow beyond the size the classical tracing model assumes; compare the pooled keys of Exhibit 4."
+  },
+  {
     "label": "AES component",
     "citation": "National Institute of Standards and Technology (US). Advanced Encryption Standard (AES). FIPS 197, updated 2023.",
     "doi": "10.6028/NIST.FIPS.197-upd1",
