@@ -154,6 +154,8 @@
     else dedupeBanner();
   })();
 </script>
+    <!-- One content column: <main>, the Challenge, Further reading, Related demos and the verse share its edges. -->
+    <div class="page-column">
     <main id="app">
       <header class="cl-hero">
         <div class="cl-hero-main">
@@ -176,6 +178,18 @@
         </aside>
       </header>
       <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+
+      <!-- The exhibit strip: one jump link per exhibit, in page order, then the Challenge. The
+           number is aria-hidden, so a screen reader names each link by its title alone. -->
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#exhibit-naive"><span class="exhibit-strip-num" aria-hidden="true">01</span> The naive corner</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-cover"><span class="exhibit-strip-num" aria-hidden="true">02</span> The subset cover</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-trace"><span class="exhibit-strip-num" aria-hidden="true">03</span> The tracing</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-collusion"><span class="exhibit-strip-num" aria-hidden="true">04</span> Collusion</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">05</span> Challenge</a></li>
+        </ol>
+      </nav>
 
       <section class="card intro-card" aria-labelledby="h-intro">
         <h2 id="h-intro">What is this?</h2>
@@ -213,7 +227,7 @@
         </details>
       </section>
 
-      <section class="panel" aria-labelledby="h-naive">
+      <section id="exhibit-naive" class="panel" aria-labelledby="h-naive">
         <h2 id="h-naive"><span class="exhibit-no">Exhibit 1</span> The naive corner — why this problem is hard</h2>
         <p class="panel-lead">
           Encrypting to a group is easy if you don't mind paying for it. There are two obvious
@@ -223,7 +237,7 @@
         <div id="naive-app"></div>
       </section>
 
-      <section class="panel" aria-labelledby="h-cover">
+      <section id="exhibit-cover" class="panel" aria-labelledby="h-cover">
         <h2 id="h-cover"><span class="exhibit-no">Exhibit 2</span> The subset cover — revoke by clicking</h2>
         <p class="panel-lead">
           Naor–Naor–Lotspiech cover exactly the non-revoked leaves with disjoint sets.
@@ -236,7 +250,7 @@
         <div id="cover-app"></div>
       </section>
 
-      <section class="panel" aria-labelledby="h-trace">
+      <section id="exhibit-trace" class="panel" aria-labelledby="h-trace">
         <h2 id="h-trace"><span class="exhibit-no">Exhibit 3</span> The tracing — identify a candidate credential</h2>
         <p class="panel-lead">
           A pirate decoder has appeared. You built it, but the tracer doesn't know that — it sees
@@ -248,7 +262,7 @@
         <div id="trace-app"></div>
       </section>
 
-      <section class="panel" aria-labelledby="h-collusion">
+      <section id="exhibit-collusion" class="panel" aria-labelledby="h-collusion">
         <h2 id="h-collusion"><span class="exhibit-no">Exhibit 4</span> Collusion — the honest limit</h2>
         <p class="panel-lead">
           For a new broadcast, the cover excludes revoked recipients. Pooling only their keys
@@ -367,12 +381,10 @@
 
 <!-- END GENERATED RELATED DEMOS -->
 
-<footer class="scripture-footer">
-      <p>
-        So whether you eat or drink or whatever you do, do it all for the glory of God. — 1
-        Corinthians 10:31
-      </p>
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import './style.css'
 import { watchChallenge } from './challenge-link'
+import { mountExhibitStrip } from './exhibit-strip'
 import { initLab } from './ui/lab'
 import { initNaivePanel } from './ui/naive'
 import { initCoverPanel } from './ui/cover'
@@ -16,4 +17,5 @@ async function main(): Promise<void> {
   watchChallenge(document.getElementById('challenge')!)
 }
 
+mountExhibitStrip()
 void main()
