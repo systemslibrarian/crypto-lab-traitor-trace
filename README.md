@@ -118,6 +118,7 @@ holds the two traitors' real key rings.
   `labkit/aes_gcm.py` checked against the GCM specification's test cases) and `run_game.py`.
   `python/fixtures/frame-innocent.json` holds values made with the `cryptography` package,
   OpenSSL and a hand calculation; the TypeScript tests and the kit tests both reproduce them.
+  Run only your own or trusted Python files. The native kit executes them with your local account’s permissions.
 
 This shows a limit of the lab's simple tracer, which sends one probe per boundary. The tracing
 procedure of Naor, Naor and Lotspiech repeats its probes and works with decryption

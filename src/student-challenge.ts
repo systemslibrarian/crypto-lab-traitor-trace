@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import stylesheet from 'crypto-lab-hidden-bit/experiments/style.css?inline';
 import {
   mountStudentWorkspace,
@@ -103,6 +104,7 @@ function mountTraitorTraceChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: 'traitor-trace-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'traitor-trace-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         const text = item.textContent ?? '';
         if (text.includes('serialized bytes')) item.innerHTML = QUICK_REFERENCE;
