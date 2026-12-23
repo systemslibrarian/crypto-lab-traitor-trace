@@ -1,8 +1,8 @@
 // The Challenge at the end of the page: its link names, and loading its panel.
 //
 // The panel and its editor arrive in files of their own, so the first paint stays inside the
-// size budget it had before (see scripts/check-budget.mjs). They are fetched when the section
-// comes near the screen, or at once for a Challenge link.
+// size budget it had before (see scripts/check-budget.mjs). They are fetched when the section,
+// or any block after it, comes near the screen, or at once for a Challenge link.
 
 const CHALLENGE_LINK = /^#((attack-)?challenge$|student-adversary$|share=)/;
 
@@ -31,9 +31,15 @@ export function watchChallenge(section: HTMLElement): void {
   };
   follow();
   addEventListener('hashchange', follow);
-  new IntersectionObserver((entries, observer) => {
-    if (!entries.at(-1)?.isIntersecting) return;
+  // Further reading, Related demos and the verse follow the Challenge. On a phone the reading list
+  // alone is taller than two screens, so a reader can jump into it (find in page, for one) with the
+  // Challenge more than the margin above the screen. An observer is told only when its target's
+  // state changes, so watching the Challenge alone would never fire for that reader. Watching every
+  // block from the Challenge down loads the panel for them too.
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
     void load();
-  }, { rootMargin: '600px' }).observe(section);
+  }, { rootMargin: '600px' });
+  for (let block: Element | null = section; block; block = block.nextElementSibling) observer.observe(block);
 }
