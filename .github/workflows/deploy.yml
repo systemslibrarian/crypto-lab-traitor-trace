@@ -1,74 +1,48 @@
-name: Publish reviewed Traitor Trace keyboard bypass
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: pages-traitor-student-accuracy
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
+
 jobs:
-  browser:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
+  build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify exact source and reviewed parent
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "ef8349549425d0dfc6a4b9f6b49950e8a269ea1c"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/traitor-changed-paths
-          printf "%s\n" .github/workflows/deploy.yml e2e/student-skip-link.spec.ts index.html | diff - /tmp/traitor-changed-paths
-          test "$(git rev-parse HEAD:e2e/student-skip-link.spec.ts)" = "138686eb1b99bb7613b8bd815dc1ecb2f21a75fa"
-          test "$(git rev-parse HEAD:index.html)" = "68e9513d8004e3b1d1d370438aaeedbfa1981f63"
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          test "$(git hash-object .github/workflows/deploy.yml)" = "ff1e09d0d67d71aaaca3ea61a097bf8b513e19a5"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm run test:unit -- src/core/kats.test.ts src/core/cover.test.ts src/core/bytes.test.ts
-      - run: npm run build && npm run check:budget
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - name: Verify ordinary lesson keyboard focus
-        run: npm exec -- playwright test e2e/student-skip-link.spec.ts e2e/ordinary-exhibit-navigation.spec.ts e2e/cover-validation.spec.ts e2e/classroom-broadcast.spec.ts --project=chromium -g "skip to content|ordinary exhibit jumps|ordinary broadcast validates|cover preserves exact text|editing retires old plaintext" --workers=2 --retries=0
-      - name: Record and verify exact Pages payload
-        run: |
-          set -euo pipefail
-          cat > /tmp/traitor-approved-sha256 <<'CHECKSUMS'
-          fe1380b7b90a3ec68200aa1944736a7ced5c457b10b8db7e948a501f2128b6b3  ./assets/index-1kcC0FDA.css
-          a5239010824287206e683726fc6b2d9164ced62a389b9a35f1e49c96244c0e7b  ./assets/index-C0S6KOph.js
-          da3ba3148dc4d4714db2288457dd5e9997a69c0c32a711d25852c49ed4a18044  ./assets/runtime-fjF5EhFw.js
-          1df9e5dbeadc98b14a393021af42241e486ec3a2ee82056a1792ff515bb2fd9b  ./assets/student-challenge-BJWBSCGO.js
-          ac32f63080ded44b0d70848d8b23ae633e9c3cdb0628733885acc52ce16b416d  ./index.html
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          fd327322075d74f77ef73121a0c802771cc895c0ff66c6f6fdc78b470d5bdcac  ./traitor-trace-python-kit.zip
-          CHECKSUMS
-          (cd dist && sha256sum -c /tmp/traitor-approved-sha256)
-          test "$(find dist -type f | wc -l)" -eq 11
-          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
-          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/traitor-build-sha256
-          cp /tmp/traitor-build-sha256 dist/reviewed-sha256.txt
-          (cd dist && sha256sum -c reviewed-sha256.txt)
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build (typecheck gates the build)
+        run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+
   deploy:
-    needs: browser
+    needs: [gate, build]
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
-        id: deployment
+      - id: deployment
+        uses: actions/deploy-pages@v5
