@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 import { addNativeKitNotice } from '../src/native-kit-notice';
 
 test('the native kit notice precedes and describes its download links', async ({ page }) => {
-  await page.setContent(`<!doctype html><html lang="en"><head><title>Native kit</title></head>
+  // This page has no lab stylesheet, and WebKit's own dark-mode link colour on white
+  // fails contrast, so set the colours here and leave the check to the notice.
+  await page.setContent(`<!doctype html><html lang="en"><head><title>Native kit</title>
+    <style>:root { color-scheme: light; background: #fff; color: #111; } a { color: #0000ee; }</style></head>
     <body><main id="challenge">
     <p id="existing-help">Existing guide.</p>
     <p id="student-python-kit"><a href="traitor-trace-python-kit.zip" aria-describedby="existing-help">Download the Python kit</a></p>
