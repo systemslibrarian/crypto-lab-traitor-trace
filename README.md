@@ -178,7 +178,7 @@ conditional access and licensed-content distribution generally.
 ```bash
 npm ci
 npm run dev            # Vite dev server
-npm test               # 13 Python kit tests, then 75 Vitest unit tests (incl. 10 spec KATs)
+npm test               # 20 Python kit tests, then 75 Vitest unit tests (incl. 10 spec KATs)
 npm run test:coverage  # the Vitest tests, with v8 coverage thresholds on src/core
 npm run build          # typecheck + production build
 npm run test:a11y      # behavior specs + axe WCAG 2.1 A/AA, both themes (port 4673)
@@ -200,7 +200,7 @@ See `CONTRIBUTING.md`, `DESIGN.md` (paper-to-code map + invariants), and `SECURI
   non-member derivation, broadcast round-trips, revoked-key pooling, exact single-traitor
   tracing for all 16 subscribers, coalition tracing, trace-and-revoke, and a passing test that
   the evasive-coalition flaw **does** frame an innocent (the deliberately-exhibited failure).
-- **The Challenge** has its own checks: 13 Python kit tests (`npm run test:python`), the browser
+- **The Challenge** has its own checks: 20 Python kit tests (`npm run test:python`), the browser
   spec `e2e/challenge.spec.ts`, two Challenge states in the accessibility gate, and
   `npm run test:challenge-mutations`, which makes 42 deliberate mistakes in the game, one at a
   time, and requires the named test to fail for each.
