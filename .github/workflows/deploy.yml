@@ -1,92 +1,48 @@
-name: Publish reviewed Traitor Trace cover link correction
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
-    if: github.event.head_commit.message == 'Reject ambiguous Traitor Trace cover links'
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the exact reviewed source tree
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "69133ca76c05b2fbe7fc1627893d3a88018eadc6"
-          diff -u <(printf "%s\n" .github/workflows/deploy.yml README.md e2e/cover-validation.spec.ts src/ui/cover.ts src/ui/scenario.ts) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'CHECKSUMS'
-          e1042043814314173c119b32520bb5f2817cdf0b3a33ccaf283e675721d3466f  README.md
-          b13c9b2430c92785dc94f389725723a85ef39687149b92524e3fb649b7207ed7  e2e/cover-validation.spec.ts
-          9f7ba066ca98e1924d1dcafe34cdad49abbbd2e7b3668a15179eaf4a47233c9e  src/ui/cover.ts
-          729b2780ec7e66670d0463aca746da2a74241696fa7b2dd569eb1bfd97c6d398  src/ui/scenario.ts
-          CHECKSUMS
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts
-      - name: Check the ordinary broadcast verdict cases
-        run: npx --no-install vitest run src/ui/cover-verdict.test.ts
-      - name: Build and record the tested file set
-        run: |
-          npm run build
-          npm run check:budget
-          cd dist
-          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/traitor-trace-build.sha256"
-      - run: npx playwright install --with-deps chromium
-      - name: Cover link and accessibility regression checks
-        run: npm run test:a11y -- --workers=2 e2e/cover-validation.spec.ts e2e/classroom-broadcast.spec.ts -g 'repeated cover settings|ordinary broadcast validates|malformed cover link|unknown cover method'
-      - name: Verify tested files and record revision
-        run: |
-          cd dist
-          diff -u <(awk '{print $2}' "$RUNNER_TEMP/traitor-trace-build.sha256" | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c "$RUNNER_TEMP/traitor-trace-build.sha256"
-          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
-          find . -type f ! -name artifact-manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > artifact-manifest.sha256
-          sha256sum -c artifact-manifest.sha256
-      - uses: actions/upload-artifact@v7
-        with:
-          name: checked-site
-          path: dist/
-          retention-days: 1
-
-  pages-artifact:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      pages: write
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: checked-site
-          path: site-dist
-      - name: Check the received bundle
-        run: cd site-dist && sha256sum -c artifact-manifest.sha256
+      - run: npm ci
+      - name: Build (typecheck gates the build)
+        run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site-dist
+          path: dist
 
   deploy:
-    needs: pages-artifact
+    needs: [gate, build]
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v5
-        id: deployment
+      - id: deployment
+        uses: actions/deploy-pages@v5
