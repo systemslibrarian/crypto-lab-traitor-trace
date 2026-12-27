@@ -147,7 +147,7 @@ The classroom settings are linkable: **Copy scenario link** serializes the metho
 set, selected subscriber, decoder composition, and the collusion strategy + PRNG seed into
 the URL hash (e.g. `#m=sd&r=7,12&s=1&ca=4&cb=13&st=evasive&seed=424242`), so a lecture
 slide or issue report can restore those settings. The selection comes from the last built
-decoder, including an explicitly empty one. Open the link in a new tab to load all the scenario settings with the default message and fresh keys. In an open tab, a cover link applies the method, revocations and selected receiver while keeping the current broadcast draft. An unrecognized cover method pauses the cover until the learner chooses CS or SD.
+decoder, including an explicitly empty one. Open the link in a new tab to load all the scenario settings with the default message and fresh keys. In an open tab, a cover link applies the method, revocations and selected receiver while keeping the current broadcast draft. Use at most one setting each for the method, revocation list and selected receiver. Repeated or invalid cover settings pause the broadcast and tell the learner which controls can resolve the problem.
 The copied link includes only supported settings, omitting incoming query parameters and unfamiliar fragments. If a shareable setting changes after a successful copy, the status asks you to copy again. The same cleaned link is available when clipboard access fails. The seeded histogram can be reproduced separately from the broadcast bytes.
 
 ## What Can Go Wrong

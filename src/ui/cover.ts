@@ -189,10 +189,10 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
       tree.setState({ revoked, subsets: [] })
       const reasons = []
       if (method === null) {
-        reasons.push('The link contains an unrecognized cover method. Choose Complete subtree (CS) or Subset difference (SD).')
+        reasons.push('The link contains an unrecognized cover method or has more than one method setting. Choose Complete subtree (CS) or Subset difference (SD).')
       }
       if (invalidScenario) {
-        reasons.push('The link contains an invalid subscriber number. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone.')
+        reasons.push('The link contains an invalid subscriber number or repeats a subscriber setting. Toggle a subscriber in the tree, choose Revoke #7 + #12, or choose Restore everyone.')
       }
       if (messageTooLong) reasons.push(lengthError)
       coverStatus.append(el('p', { text: [...reasons, 'No broadcast was computed.'].join(' ') }))
@@ -467,7 +467,6 @@ export async function initCoverPanel(lab: Lab, mount: HTMLElement): Promise<void
     for (const radio of methodSet.querySelectorAll<HTMLInputElement>('input')) {
       radio.checked = radio.value === method
     }
-    scenarioSet({ m: settings.get('m'), r: settings.get('r'), s: settings.get('s') })
     void refresh()
   })
 

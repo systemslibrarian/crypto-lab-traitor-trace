@@ -54,10 +54,11 @@ export function readCoverScenario(settings = state): { method: Method | null; re
   const method = settings.get('m') ?? 'sd'
   const rawRevoked = settings.get('r')
   const rawSelected = settings.get('s')
-  const badRevoked = rawRevoked !== null && !subscriberList.test(rawRevoked)
-  const badSelected = rawSelected !== null && !singleSubscriber.test(rawSelected)
+  const repeatedMethod = settings.getAll('m').length > 1
+  const badRevoked = settings.getAll('r').length > 1 || (rawRevoked !== null && !subscriberList.test(rawRevoked))
+  const badSelected = settings.getAll('s').length > 1 || (rawSelected !== null && !singleSubscriber.test(rawSelected))
   return {
-    method: method === 'cs' || method === 'sd' ? method : null,
+    method: !repeatedMethod && (method === 'cs' || method === 'sd') ? method : null,
     revoked: rawRevoked === null || badRevoked ? [] : rawRevoked.split(',').map((value) => Number(value) - 1),
     selected: rawSelected === null || badSelected ? null : Number(rawSelected) - 1,
     invalid: badRevoked || badSelected,
